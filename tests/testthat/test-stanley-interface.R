@@ -35,6 +35,16 @@ test_that("Stanley exposes nominal log odds ratios with the original seeded gene
     list(data = data, rng = .Random.seed)
   }))
   expect_identical(current_run, archived_run)
+
+  # Settings read from a release catalog carry 15 significant digits.
+  rounded_run <- withr::with_seed(4, lapply(ids, function(id) {
+    settings <- as.list(corrected[corrected$condition_id == id, ])
+    settings$mean_effect <- signif(settings$mean_effect, 15L)
+    settings$effect_heterogeneity <- signif(settings$effect_heterogeneity, 15L)
+    list(data = simulate_dgm("Stanley2017", settings), rng = .Random.seed)
+  }))
+  expect_identical(rounded_run, archived_run)
+  expect_identical(.stanley2017_probability_sd(0.1), 0.09 * 0.1)
 })
 
 test_that("Stanley legacy releases are adapted on read and preserve their raw conditions", {
@@ -77,14 +87,12 @@ test_that("archived Stanley fits reach both evaluators with log odds ratio targe
   expect_equal(comparison$score, as.numeric(comparison$method_a == "A-default"))
 })
 
-test_that("Stanley relabeling requires matching, full-precision metadata and recomputed measures", {
+test_that("Stanley relabeling requires matching metadata and recomputed measures", {
   root <- withr::local_tempdir()
   corrected <- dgm_conditions("Stanley2017")
   legacy <- legacy_stanley_conditions()
   csv_id <- "Stanley2017/metadata/canonical-conditions.csv"
   asset <- function(table, filename) {
-    table$mean_effect <- sprintf("%.17g", table$mean_effect)
-    table$effect_heterogeneity <- sprintf("%.17g", table$effect_heterogeneity)
     table$sample_sizes <- vapply(table$sample_sizes, function(sizes) {
       as.character(jsonlite::toJSON(sizes))
     }, character(1))
@@ -111,23 +119,23 @@ test_that("Stanley relabeling requires matching, full-precision metadata and rec
   catalog$archives <- list(list(id = "fixture", dgm = "Stanley2017", record_id = "0"))
   expect_identical(catalog$condition_metadata_corrections$Stanley2017$to_sha256,
                    .condition_metadata_relabels$Stanley2017$to_sha256)
-  for (column in c("mean_effect", "effect_heterogeneity")) {
-    rounded <- corrected
-    binary <- rounded$environment == "logOR"
-    rounded[[column]][binary] <- signif(rounded[[column]][binary], 15L)
-    expect_error(plan(conditions = rounded), "Existing frozen condition")
-    staged <- catalog
-    staged$conditions$Stanley2017 <- rounded
-    expect_error(.check_frozen_conditions(catalog, staged$conditions), "Existing frozen condition")
-    expect_error(.check_staged_catalog(list(catalog = catalog), staged), "does not describe this plan")
-    rounded_csv <- asset(rounded, paste0("rounded-", column, ".csv"))
-    expect_error(plan(files = list(rounded_csv, old_score)), "must match the frozen condition table")
-  }
+  changed <- corrected
+  changed$mean_effect[changed$condition_id == 151] <- 0.3
+  expect_error(plan(conditions = changed), "Existing frozen condition")
 
+  # The catalog stores 15 significant digits. The stored table is the same
+  # frozen table and reproduces the archived generator inputs.
   path <- file.path(root, "release.json")
   .write_catalog_file(path, .strip_local_paths(catalog))
   round_trip <- benchmark_catalog(path)
+  stored <- .catalog_conditions(round_trip, "Stanley2017")
   binary_parameters <- c("mean_effect", "effect_heterogeneity")
-  expect_identical(.catalog_conditions(round_trip, "Stanley2017")[binary_parameters], corrected[binary_parameters])
+  expect_equal(stored[binary_parameters], corrected[binary_parameters], tolerance = 1e-14)
+  expect_identical(.condition_table_hash(stored, "Stanley2017"), .condition_metadata_relabels$Stanley2017$to_sha256)
+  expect_length(.check_frozen_conditions(round_trip, list(Stanley2017 = corrected)), 0)
   expect_no_error(.check_staged_catalog(list(catalog = catalog), round_trip))
+  binary <- stored$environment == "logOR"
+  expect_identical(vapply(stored$mean_effect[binary], .stanley2017_risk_difference, numeric(1)),
+                   legacy_stanley_conditions()$mean_effect[binary])
+  expect_identical(unique(vapply(stored$effect_heterogeneity[binary], .stanley2017_probability_sd, numeric(1))), 0.006)
 })

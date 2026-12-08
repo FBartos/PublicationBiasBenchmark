@@ -95,7 +95,7 @@ dgm.Stanley2017 <- function(dgm_name, settings) {
   # Simulate data sets
   if (environment == "logOR"){
     risk_difference <- .stanley2017_risk_difference(mean_effect)
-    probability_sd <- .stanley2017_reference_risk_scale * effect_heterogeneity
+    probability_sd  <- .stanley2017_probability_sd(effect_heterogeneity)
     df <- .HongAndReed2021_Stanley2017_MetaStudy_LogOR(risk_difference, probability_sd, n_studies, bias, sample_sizes)
   } else if (environment == "SMD"){
     df <- .HongAndReed2021_Stanley2017_MetaStudy_Cohen_d(mean_effect, effect_heterogeneity, n_studies, bias, sample_sizes)
@@ -172,7 +172,7 @@ dgm_conditions.Stanley2017 <- function(dgm_name) {
 
   simulationType   <- "logOR"
   effectSize_List  <- .stanley2017_binary_effects$log_or
-  sigH_List        <- 0.006 / .stanley2017_reference_risk_scale
+  sigH_List        <- .stanley2017_preset_probability_sd / .stanley2017_reference_risk_scale
   PubBias_List     <- c(0.0, 0.5)
   MetaStudyN_List  <- c(5,10,20,40,80)
   param2           <- as.data.frame(expand.grid(effectSize=effectSize_List, sigH=sigH_List, PubBias=PubBias_List, m=MetaStudyN_List, SimType=simulationType,stringsAsFactors = FALSE))
@@ -189,7 +189,7 @@ dgm_conditions.Stanley2017 <- function(dgm_name) {
 
   simulationType  <- "logOR"
   effectSize_List <- .stanley2017_binary_effects$log_or
-  sigH_List       <- 0.006 / .stanley2017_reference_risk_scale
+  sigH_List       <- .stanley2017_preset_probability_sd / .stanley2017_reference_risk_scale
   PubBias_List    <- c(0.0, 0.5)
   MetaStudyN_List <- c(100,200,400,800)
   param4          <- as.data.frame(expand.grid(effectSize=effectSize_List, sigH=sigH_List, PubBias=PubBias_List, m=MetaStudyN_List, SimType=simulationType,stringsAsFactors = FALSE))
@@ -212,22 +212,32 @@ dgm_conditions.Stanley2017 <- function(dgm_name) {
   return(settings)
 }
 
-# Full-precision qlogis(0.10 + risk_difference) - qlogis(0.10) for the archived
-# presets. Use the original risk differences for these exact inputs so that
-# round-off in the inverse cannot alter the archived RNG stream.
+# qlogis(0.10 + risk_difference) - qlogis(0.10) for the archived presets.
 .stanley2017_binary_effects <- list(
   risk_difference = c(0, 0.03, 0.06),
   log_or = c(0, 0.29626581614317216, 0.53899650073268690)
 )
 
-# The inverse logit slope at 0.10. The literal recovers the archived 0.006
-# exactly when converting it to the reference scale and back.
+# The inverse logit slope at 0.10 and the archived probability-scale SD.
 .stanley2017_reference_risk_scale <- 0.09
+.stanley2017_preset_probability_sd <- 0.006
+
+# Settings within this distance of a preset use the archived generator input.
+# Release catalogs store 15 significant digits, and round-off in the inverse
+# conversion would otherwise alter the archived RNG stream.
+.stanley2017_preset_tolerance <- 1e-12
 
 .stanley2017_risk_difference <- function(log_or) {
-  preset <- match(log_or, .stanley2017_binary_effects$log_or)
-  if (!is.na(preset)) return(.stanley2017_binary_effects$risk_difference[preset])
+  preset <- which(abs(log_or - .stanley2017_binary_effects$log_or) < .stanley2017_preset_tolerance)
+  if (length(preset)) return(.stanley2017_binary_effects$risk_difference[preset])
   stats::plogis(stats::qlogis(0.10) + log_or) - 0.10
+}
+
+.stanley2017_probability_sd <- function(effect_heterogeneity) {
+  preset <- .stanley2017_preset_probability_sd / .stanley2017_reference_risk_scale
+  if (abs(effect_heterogeneity - preset) < .stanley2017_preset_tolerance)
+    return(.stanley2017_preset_probability_sd)
+  .stanley2017_reference_risk_scale * effect_heterogeneity
 }
 
 ### additional simulation functions ----

@@ -143,9 +143,9 @@ Carter2019 definitions.
 The planner also permits the exact Stanley2017 conversion to nominal log odds
 ratios and reference heterogeneity at the 10% control risk. Supply the corrected conditions, replace
 `Stanley2017/metadata/canonical-conditions.csv`, and declare replacements for
-the recomputed Stanley2017 measure tables. Format both `mean_effect` and
-`effect_heterogeneity` with `sprintf("%.17g", ...)` to preserve their values, and store
-`sample_sizes` as JSON arrays in the CSV cells. The original generation metadata
+the recomputed Stanley2017 measure tables. Store `sample_sizes` as JSON arrays in
+the CSV cells. Catalogs and CSV files keep 15 significant digits; the generator
+maps settings within `1e-12` of a preset to the archived input. The original generation metadata
 and source tables remain historical files. The Stanley2017 datasets and fits
 can be carried over by checksum.
 

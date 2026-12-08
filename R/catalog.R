@@ -153,9 +153,8 @@ benchmark_catalog <- function(release = NULL) {
 
 .condition_table_hash <- function(conditions, dgm_name) {
   columns <- sort(names(conditions), method = "radix")
-  digits <- if (identical(dgm_name, "Stanley2017")) 17L else NA
   rows <- jsonlite::toJSON(conditions[order(conditions$condition_id), columns, drop = FALSE],
-                          dataframe = "rows", digits = digits)
+                          dataframe = "rows", digits = NA)
   digest::digest(as.character(rows), algo = "sha256", serialize = FALSE)
 }
 
@@ -166,8 +165,8 @@ benchmark_catalog <- function(release = NULL) {
     reason = "The original simulator call reversed the publication-selection and QRP arguments."
   ),
   Stanley2017 = list(
-    from_sha256 = "99b26613a22c19c302a310de58a4a7f3efd98534dda8c06fdde0db879e3bf4d5",
-    to_sha256 = "fd01d6a38c603d482bb5045a891e672a5dc0c268280d8636c59dbf2a76dd8b11",
+    from_sha256 = "e45cad4b408359247d26e2fe0f3a3c77478a255e99ec91aa57161a6fc450e1c6",
+    to_sha256 = "8f7bfd848602a8b81bc76f626ca18300c22e76fc87073c3446ac0040604b7f0d",
     reason = "Binary conditions express the nominal mean effect and reference heterogeneity in log odds ratio units."
   )
 )

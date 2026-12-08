@@ -1,7 +1,6 @@
 # PublicationBiasBenchmark 0.5.0
 ## Fixes
  - Stanley2017 binary conditions now use a nominal log odds ratio for `mean_effect` and reference log-odds-ratio units at the 10% control risk for `effect_heterogeneity`. To convert manual settings from earlier versions, use `qlogis(0.10 + risk_difference) - qlogis(0.10)` for the mean and divide the probability-scale heterogeneity SD by `0.09`. The presets retain their IDs and original generator inputs. `benchmark_conditions()` converts the legacy tables to the current interface.
- - Release planning and staged-catalog verification now detect rounding of full-precision condition settings.
  - Carter2019 now uses the publication-selection and questionable-research-practice settings as named. Preset condition IDs still reproduce their archived datasets. Manually supplied settings that relied on the earlier swap need to be updated. Public condition tables from releases 2026.1 and 2026.2 retain their original labels and trigger a warning.
 
 # PublicationBiasBenchmark 0.4.0

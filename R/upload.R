@@ -98,8 +98,8 @@ benchmark_resource <- function(path, dgm_name, kind, method = NULL, method_setti
     index <- match(old$condition_id, current$condition_id)
     if (nrow(old) != nrow(current) || anyNA(index))
       stop("New conditions are not allowed for a published DGM; create a new DGM.", call. = FALSE)
-    if (identical(jsonlite::toJSON(old, dataframe = "rows", digits = 17L),
-                  jsonlite::toJSON(current[index, names(old), drop = FALSE], dataframe = "rows", digits = 17L)))
+    if (identical(jsonlite::toJSON(old, dataframe = "rows", digits = NA),
+                  jsonlite::toJSON(current[index, names(old), drop = FALSE], dataframe = "rows", digits = NA)))
       next
     relabel <- .condition_metadata_relabels[[dgm]]
     if (!is.null(relabel) &&
