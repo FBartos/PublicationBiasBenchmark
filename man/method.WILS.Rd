@@ -20,7 +20,10 @@ Data frame with WILS results
 Implements the weighted and iterated least squares (WILS) method for publication
 bias correction in meta-analysis. The method is based on the idea of using excess statistical
 significance (ESS) to identify how many underpowered studies should be removed to
-reduce publication selection bias. See
+reduce publication selection bias. The effect is the WLS estimate of the
+retained studies; its confidence interval and p-value use the t distribution
+with the residual degrees of freedom of that regression (the number of
+retained studies minus 1). See
 \insertCite{stanley2024harnessing;textual}{PublicationBiasBenchmark} for details.
 }
 \details{

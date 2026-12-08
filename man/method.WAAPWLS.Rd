@@ -22,6 +22,9 @@ First fits a WLS model to all studies, then identifies high-powered studies base
 the criterion that the WLS estimate divided by 2.8 is greater than or equal to the
 standard error. If at least 2 high-powered studies are found, uses WAAP (weighted
 average of adequate power studies only), otherwise uses the original WLS estimate.
+The confidence interval and p-value use the t distribution with the residual
+degrees of freedom of the selected regression (the number of high-powered
+studies minus 1 for WAAP, k - 1 for WLS).
 See \insertCite{stanley2017finding;textual}{PublicationBiasBenchmark} for details.
 }
 \examples{

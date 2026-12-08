@@ -7,7 +7,9 @@
 #' Implements the Precision-Effect Test and Precision-Effect Estimate with
 #' Standard Errors (PET-PEESE) regresses effect sizes against standard errors^2 to
 #' correct for publication bias. The intercept represents the bias-corrected
-#' effect size estimate. See
+#' effect size estimate. Its confidence interval and p-value use the t
+#' distribution with the residual degrees of freedom of the selected regression
+#' (k - 2). See
 #' \insertCite{stanley2014meta;textual}{PublicationBiasBenchmark} for details.
 #'
 #' @param method_name Method name (automatically passed)
@@ -78,9 +80,11 @@ method.PETPEESE <- function(method_name, data, settings) {
   bias_coefficient <- coefficients[2]
   bias_p_value     <- p_values[2]
 
-  # Calculate confidence interval
-  estimate_lci <- estimate - 1.96 * estimate_se
-  estimate_uci <- estimate + 1.96 * estimate_se
+  # Calculate confidence interval with the t quantile of the selected model's
+  # residual df, matching the t-test p-value
+  t_crit       <- stats::qt(0.975, df = stats::df.residual(petpeese_model))
+  estimate_lci <- estimate - t_crit * estimate_se
+  estimate_uci <- estimate + t_crit * estimate_se
 
   convergence <- TRUE
   note        <- NA

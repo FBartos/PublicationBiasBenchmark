@@ -4,6 +4,7 @@
  - Carter2019 now uses the publication-selection and questionable-research-practice settings as named. Preset condition IDs still reproduce their archived datasets. Manually supplied settings that relied on the earlier swap need to be updated, and `bias = "low"` is no longer accepted. Public condition tables from releases 2026.1 and 2026.2 retain their original labels and trigger a warning.
  - The `default` setting of `puniform` (original p-uniform) reports the two-sided p-value of the test of no effect, twice the one-tailed p-value returned by `puniform::puniform()`. Power and the likelihood ratios had treated the one-tailed p-value as two-sided. The `star` setting is unchanged; its likelihood-ratio p-value is already two-sided.
  - `AK` (`AK1` and `AK2`) reports the two-sided t-test p-value of the effect, with the degrees of freedom of its confidence interval. It had reported the t density at the test statistic (`dt()`), inherited from Hong and Reed's code.
+ - `WLS`, `PET`, `PEESE`, `PETPEESE`, `WAAPWLS` and `WILS` build the confidence interval with the t quantile of the residual degrees of freedom of the regression that supplies the estimate, so the interval agrees with the t-test p-value. They had used `estimate ± 1.96 * SE`, which undercovers with few studies.
 
 # PublicationBiasBenchmark 0.4.0
 ## Features

@@ -41,3 +41,49 @@ test_that("AK reports two-sided t-test p-values with the df of its interval", {
                  info = setting)
   }
 })
+
+test_that("weighted-regression methods report t-based confidence intervals", {
+
+  data <- data.frame(
+    yi  = c(0.32, 0.25, 0.41, 0.18, 0.55, 0.12, 0.60, 0.29, 0.75, 0.05),
+    sei = c(0.05, 0.08, 0.10, 0.06, 0.20, 0.09, 0.25, 0.12, 0.30, 0.15)
+  )
+  data$w <- 1 / data$sei^2
+
+  # the interval must equal confint() of the regression that supplies the estimate
+  expect_confint <- function(result, model, label) {
+    expect_true(result$convergence, info = label)
+    expect_equal(c(result$ci_lower, result$ci_upper),
+                 unname(stats::confint(model)["(Intercept)", ]), info = label)
+  }
+
+  wls_model   <- stats::lm(yi ~ 1, data = data, weights = w)
+  pet_model   <- stats::lm(yi ~ sei, data = data, weights = w)
+  peese_model <- stats::lm(yi ~ I(sei^2), data = data, weights = w)
+  expect_confint(run_method("WLS",   data), wls_model,   "WLS")
+  expect_confint(run_method("PET",   data), pet_model,   "PET")
+  expect_confint(run_method("PEESE", data), peese_model, "PEESE")
+
+  result_petpeese <- run_method("PETPEESE", data)
+  expect_confint(result_petpeese,
+                 if (result_petpeese$selected_method == "PET") pet_model else peese_model,
+                 "PETPEESE")
+
+  # WAAP: the WLS regression of the adequately powered studies
+  result_waap  <- run_method("WAAPWLS", data)
+  high_powered <- stats::coef(wls_model)[[1]] / 2.8 >= data$sei
+  expect_equal(result_waap$selected_method, "WAAP")
+  expect_confint(result_waap,
+                 stats::lm(yi ~ 1, data = data[high_powered, ], weights = w),
+                 "WAAPWLS")
+
+  # WILS: the WLS regression of the retained studies
+  for (setting in c("default", "example")) {
+    result_wils <- run_method("WILS", data, setting)
+    retained    <- .method_WILS_compute(data$yi, data$sei, version = method_settings("WILS")[[setting]]$version)$data_trimmed
+    expect_equal(result_wils$n_removed, nrow(data) - nrow(retained), info = setting)
+    expect_confint(result_wils,
+                   stats::lm(d ~ 1, data = retained, weights = 1 / retained$sed^2),
+                   paste("WILS", setting))
+  }
+})

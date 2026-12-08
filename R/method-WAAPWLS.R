@@ -8,6 +8,9 @@
 #' the criterion that the WLS estimate divided by 2.8 is greater than or equal to the
 #' standard error. If at least 2 high-powered studies are found, uses WAAP (weighted
 #' average of adequate power studies only), otherwise uses the original WLS estimate.
+#' The confidence interval and p-value use the t distribution with the residual
+#' degrees of freedom of the selected regression (the number of high-powered
+#' studies minus 1 for WAAP, k - 1 for WLS).
 #' See \insertCite{stanley2017finding;textual}{PublicationBiasBenchmark} for details.
 #'
 #' @param method_name Method name (automatically passed)
@@ -54,6 +57,7 @@ method.WAAPWLS <- function(method_name, data, settings = NULL) {
     waap_model <- stats::lm(effect_sizes[high_powered] ~ 1, weights = 1/standard_errors[high_powered]^2)
 
     # Extract results from WAAP model
+    selected_model  <- waap_model
     coefficients    <- stats::coef(waap_model)
     se_coefficients <- summary(waap_model)$coefficients[, "Std. Error"]
     p_values        <- summary(waap_model)$coefficients[, "Pr(>|t|)"]
@@ -61,6 +65,7 @@ method.WAAPWLS <- function(method_name, data, settings = NULL) {
 
   } else {
     # Use WLS: extract results from original WLS model
+    selected_model  <- wls_model
     coefficients    <- stats::coef(wls_model)
     se_coefficients <- summary(wls_model)$coefficients[, "Std. Error"]
     p_values        <- summary(wls_model)$coefficients[, "Pr(>|t|)"]
@@ -72,9 +77,11 @@ method.WAAPWLS <- function(method_name, data, settings = NULL) {
   estimate_se <- se_coefficients[1]
   estimate_p  <- p_values[1]
 
-  # Calculate confidence interval
-  estimate_lci <- estimate - 1.96 * estimate_se
-  estimate_uci <- estimate + 1.96 * estimate_se
+  # Calculate confidence interval with the t quantile of the selected model's
+  # residual df, matching the t-test p-value
+  t_crit       <- stats::qt(0.975, df = stats::df.residual(selected_model))
+  estimate_lci <- estimate - t_crit * estimate_se
+  estimate_uci <- estimate + t_crit * estimate_se
 
   convergence <- TRUE
   note        <- NA
