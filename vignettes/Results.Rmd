@@ -21,6 +21,8 @@ common_scale <- FALSE
 
 ## Subset: Publication Bias Present
 
+Conditions with publication bias. For Carter (2019), these are the conditions with publication selection, questionable research practices, or both.
+
 `r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$bias_present,]))`
 
 ### Average Performance {.tabset .tabset-fade .tabset-pills}
@@ -62,6 +64,8 @@ Note that the methods might differ in convergence rate and are therefore not com
 
 
 ## Subset: Publication Bias Absent
+
+Conditions without publication bias. For Carter (2019), these are the conditions with neither publication selection nor questionable research practices.
 
 `r paste0(generic_overview_text(dgm_names, results_conditional[!results_conditional$bias_present,])) `
 

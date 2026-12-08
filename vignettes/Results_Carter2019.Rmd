@@ -20,16 +20,22 @@ common_scale <- TRUE
 ```
 
 
-## Subset: No Questionable Research Practices
+## Subset: No Questionable Research Practices, No Publication Bias
 
-`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "none"],])) `
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "none" & conditions$bias == "none"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
 
 ### Average Performance {.tabset .tabset-fade .tabset-pills}
 
 ```{r, include = FALSE}
 # compute average performance
-this_tables_conditional <- make_table_summary(results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "none"],], common_scale = TRUE)
-this_tables_replacement <- make_table_summary(results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$QRP == "none"],], common_scale = TRUE)
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
 this_rankings_conditional <- make_rank_summary(this_tables_conditional)
@@ -44,7 +50,7 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement)
 `r paste0(conditional_text())`
 
 ```{r, include = FALSE}
-  this_results <- results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "none"],]
+  this_results <- subset_conditional
 ```
 ```{r, child = child_path("_results-tabs-figures.Rmd")}
 ```
@@ -55,22 +61,28 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement)
 `r paste0(method_replacement_text())`
 
 ```{r, include = FALSE}
-  this_results <- results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$QRP == "none"],]
+  this_results <- subset_replacement
 ```
 ```{r, child = child_path("_results-tabs-figures.Rmd")}
 ```
 
 
-## Subset: Medium Questionable Research Practices
+## Subset: No Questionable Research Practices, Medium Publication Bias
 
-`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "medium"],])) `
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "none" & conditions$bias == "medium"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
 
 ### Average Performance {.tabset .tabset-fade .tabset-pills}
 
 ```{r, include = FALSE}
 # compute average performance
-this_tables_conditional <- make_table_summary(results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "medium"],], common_scale = TRUE)
-this_tables_replacement <- make_table_summary(results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$QRP == "medium"],], common_scale = TRUE)
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
 this_rankings_conditional <- make_rank_summary(this_tables_conditional)
@@ -85,7 +97,7 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement)
 `r paste0(conditional_text())`
 
 ```{r, include = FALSE}
-  this_results <- results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "medium"],]
+  this_results <- subset_conditional
 ```
 ```{r, child = child_path("_results-tabs-figures.Rmd")}
 ```
@@ -96,22 +108,28 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement)
 `r paste0(method_replacement_text())`
 
 ```{r, include = FALSE}
-  this_results <- results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$QRP == "medium"],]
+  this_results <- subset_replacement
 ```
 ```{r, child = child_path("_results-tabs-figures.Rmd")}
 ```
 
 
-## Subset: High Questionable Research Practices
+## Subset: No Questionable Research Practices, High Publication Bias
 
-`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "high"],])) `
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "none" & conditions$bias == "high"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
 
 ### Average Performance {.tabset .tabset-fade .tabset-pills}
 
 ```{r, include = FALSE}
 # compute average performance
-this_tables_conditional <- make_table_summary(results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "high"],], common_scale = TRUE)
-this_tables_replacement <- make_table_summary(results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$QRP == "high"],], common_scale = TRUE)
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
 this_rankings_conditional <- make_rank_summary(this_tables_conditional)
@@ -126,7 +144,7 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement)
 `r paste0(conditional_text())`
 
 ```{r, include = FALSE}
-  this_results <- results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$QRP == "high"],]
+  this_results <- subset_conditional
 ```
 ```{r, child = child_path("_results-tabs-figures.Rmd")}
 ```
@@ -137,12 +155,292 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement)
 `r paste0(method_replacement_text())`
 
 ```{r, include = FALSE}
-  this_results <- results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$QRP == "high"],]
+  this_results <- subset_replacement
 ```
 ```{r, child = child_path("_results-tabs-figures.Rmd")}
 ```
 
 
+## Subset: Medium Questionable Research Practices, No Publication Bias
+
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "medium" & conditions$bias == "none"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
+
+### Average Performance {.tabset .tabset-fade .tabset-pills}
+
+```{r, include = FALSE}
+# compute average performance
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
+
+# add ranks
+this_rankings_conditional <- make_rank_summary(this_tables_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+```
+```{r, child = child_path("_results-tabs-tables.Rmd")}
+```
+
+
+### By-Condition Performance (Conditional on Method Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(conditional_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_conditional
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(method_replacement_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_replacement
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+## Subset: Medium Questionable Research Practices, Medium Publication Bias
+
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "medium" & conditions$bias == "medium"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
+
+### Average Performance {.tabset .tabset-fade .tabset-pills}
+
+```{r, include = FALSE}
+# compute average performance
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
+
+# add ranks
+this_rankings_conditional <- make_rank_summary(this_tables_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+```
+```{r, child = child_path("_results-tabs-tables.Rmd")}
+```
+
+
+### By-Condition Performance (Conditional on Method Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(conditional_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_conditional
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(method_replacement_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_replacement
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+## Subset: Medium Questionable Research Practices, High Publication Bias
+
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "medium" & conditions$bias == "high"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
+
+### Average Performance {.tabset .tabset-fade .tabset-pills}
+
+```{r, include = FALSE}
+# compute average performance
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
+
+# add ranks
+this_rankings_conditional <- make_rank_summary(this_tables_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+```
+```{r, child = child_path("_results-tabs-tables.Rmd")}
+```
+
+
+### By-Condition Performance (Conditional on Method Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(conditional_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_conditional
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(method_replacement_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_replacement
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+## Subset: High Questionable Research Practices, No Publication Bias
+
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "high" & conditions$bias == "none"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
+
+### Average Performance {.tabset .tabset-fade .tabset-pills}
+
+```{r, include = FALSE}
+# compute average performance
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
+
+# add ranks
+this_rankings_conditional <- make_rank_summary(this_tables_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+```
+```{r, child = child_path("_results-tabs-tables.Rmd")}
+```
+
+
+### By-Condition Performance (Conditional on Method Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(conditional_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_conditional
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(method_replacement_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_replacement
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+## Subset: High Questionable Research Practices, Medium Publication Bias
+
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "high" & conditions$bias == "medium"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
+
+### Average Performance {.tabset .tabset-fade .tabset-pills}
+
+```{r, include = FALSE}
+# compute average performance
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
+
+# add ranks
+this_rankings_conditional <- make_rank_summary(this_tables_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+```
+```{r, child = child_path("_results-tabs-tables.Rmd")}
+```
+
+
+### By-Condition Performance (Conditional on Method Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(conditional_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_conditional
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(method_replacement_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_replacement
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+## Subset: High Questionable Research Practices, High Publication Bias
+
+```{r, include = FALSE}
+subset_conditions  <- conditions$condition_id[conditions$QRP == "high" & conditions$bias == "high"]
+subset_conditional <- results_conditional[results_conditional$condition_id %in% subset_conditions,]
+subset_replacement <- results_replacement[results_replacement$condition_id %in% subset_conditions,]
+```
+
+`r paste0(generic_overview_text(dgm_names, subset_conditional))`
+
+### Average Performance {.tabset .tabset-fade .tabset-pills}
+
+```{r, include = FALSE}
+# compute average performance
+this_tables_conditional <- make_table_summary(subset_conditional, common_scale = TRUE)
+this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
+
+# add ranks
+this_rankings_conditional <- make_rank_summary(this_tables_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+```
+```{r, child = child_path("_results-tabs-tables.Rmd")}
+```
+
+
+### By-Condition Performance (Conditional on Method Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(conditional_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_conditional
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
+
+
+### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
+
+`r paste0(method_replacement_text())`
+
+```{r, include = FALSE}
+  this_results <- subset_replacement
+```
+```{r, child = child_path("_results-tabs-figures.Rmd")}
+```
 
 
 

@@ -96,8 +96,9 @@ for (dgm_name in dgm_names) {
     temp_conditional$bias_present <- temp_conditional$condition_id %in% conditions$condition_id[conditions$bias != 0]
     temp_replacement$bias_present <- temp_replacement$condition_id %in% conditions$condition_id[conditions$bias != 0]
   } else if (dgm_name == "Carter2019") {
-    temp_conditional$bias_present <- temp_conditional$condition_id %in% conditions$condition_id[conditions$bias != "none"]
-    temp_replacement$bias_present <- temp_replacement$condition_id %in% conditions$condition_id[conditions$bias != "none"]
+    # questionable research practices also bias the published estimates
+    temp_conditional$bias_present <- temp_conditional$condition_id %in% conditions$condition_id[conditions$bias != "none" | conditions$QRP != "none"]
+    temp_replacement$bias_present <- temp_replacement$condition_id %in% conditions$condition_id[conditions$bias != "none" | conditions$QRP != "none"]
   } 
   
   if (!common_scale) {
