@@ -31,6 +31,9 @@
 #'        (a) t >= 1.96, (b) t < -1.96, (c) -1.96 <= t < 0, and (d) 0 <= t < 1.96, with
 #'        relative publication probabilities of 1, p1, p2, and p3 respectively.}
 #' }
+#' The confidence interval and the two-sided p-value of the effect use the t
+#' distribution with the number of estimates minus the number of model
+#' parameters as degrees of freedom (k - 3 for AK1 and k - 5 for AK2).
 #'
 #' @examples
 #' # Generate some example data
@@ -203,10 +206,13 @@ method_extra_columns.AK <- function(method_name)
     EstCoefficients <- t(as.matrix(Result$par))
     colnames(EstCoefficients) <-  c("tau2", "Betap", colnames(AKdata)[4:ncol(AKdata)])
     StdErrors <- diag(sqrt(MASS::ginv(numDeriv::hessian(.method_AK_AK1logLik_LLH, Result$par, AKdata = AKdata), tol=10^(-30))))
-    PValue <- stats::dt(EstCoefficients/StdErrors, df=nrow(AKdata)-length(EstCoefficients))
+    # two-sided t-test p-value with the df of the confidence interval
+    # (Hong & Reed stored the t density stats::dt() instead)
+    df     <- nrow(AKdata) - length(EstCoefficients)
+    PValue <- 2 * stats::pt(-abs(EstCoefficients/StdErrors), df = df)
     EstResults <- rbind(EstCoefficients, StdErrors, PValue)
     rownames(EstResults) <- c("Coefficients", "Std.Err", "p-value")
-    crit <- stats::qt(0.975,df=(nrow(AKdata)-length(EstCoefficients)))
+    crit <- stats::qt(0.975, df = df)
 
 
     AKEstimationResults$value <- c(EstResults[1,3], EstResults[2,3], (EstResults[1,3]/EstResults[2,3]), EstResults[3,3], (EstResults[1,3]-crit*EstResults[2,3]), (EstResults[1,3]+crit*EstResults[2,3]), EstResults[1,2], EstResults[2,2],EstResults[1,1], EstResults[2,1])
@@ -311,12 +317,15 @@ method_extra_columns.AK <- function(method_name)
     EstCoefficients <- t(as.matrix(Result$par))
     colnames(EstCoefficients) <-  c("tau2", "Beta1", "Beta2", "Beta3", colnames(AKdata)[4:ncol(AKdata)])
     StdErrors <- diag(sqrt(MASS::ginv(numDeriv::hessian(.method_AK_AK2logLik_LLH, Result$par, AKdata = AKdata), tol=10^(-30))))
-    PValue <- stats::dt(EstCoefficients/StdErrors, df=nrow(AKdata)-length(EstCoefficients))
+    # two-sided t-test p-value with the df of the confidence interval
+    # (Hong & Reed stored the t density stats::dt() instead)
+    df     <- nrow(AKdata) - length(EstCoefficients)
+    PValue <- 2 * stats::pt(-abs(EstCoefficients/StdErrors), df = df)
 
     if(sum(is.finite(PValue))==length(EstCoefficients)){
       EstResults <- rbind(EstCoefficients, StdErrors, PValue)
       rownames(EstResults) <- c("Coefficients", "Std.Err", "p-value")
-      crit <- stats::qt(0.975,df=(nrow(AKdata)-length(EstCoefficients)))
+      crit <- stats::qt(0.975, df = df)
       AKEstimationResults$value <- c(EstResults[1,5], EstResults[2,5], (EstResults[1,5]/EstResults[2,5]), EstResults[3,5], (EstResults[1,5]-crit*EstResults[2,5]), (EstResults[1,5]+crit*EstResults[2,5]), EstResults[1,2], EstResults[2,2], EstResults[1,3], EstResults[2,3], EstResults[1,4], EstResults[2,4],EstResults[1,1], EstResults[2,1])
       return(AKEstimationResults)
     }else{

@@ -36,6 +36,9 @@ probabilities of 1 and p1 respectively.}
 (a) t >= 1.96, (b) t < -1.96, (c) -1.96 <= t < 0, and (d) 0 <= t < 1.96, with
 relative publication probabilities of 1, p1, p2, and p3 respectively.}
 }
+The confidence interval and the two-sided p-value of the effect use the t
+distribution with the number of estimates minus the number of model
+parameters as degrees of freedom (k - 3 for AK1 and k - 5 for AK2).
 }
 \examples{
 # Generate some example data
