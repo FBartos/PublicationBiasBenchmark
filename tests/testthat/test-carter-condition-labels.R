@@ -8,8 +8,9 @@ legacy_carter_conditions <- function() {
 
 test_that("Carter condition IDs keep their original simulator settings", {
   legacy <- legacy_carter_conditions()
-  expect_identical(.carter_condition_hash(legacy), .carter_condition_relabel$from_sha256)
-  expect_identical(.carter_condition_hash(dgm_conditions("Carter2019")), .carter_condition_relabel$to_sha256)
+  expect_identical(.condition_table_hash(legacy, "Carter2019"), .condition_metadata_relabels$Carter2019$from_sha256)
+  expect_identical(.condition_table_hash(dgm_conditions("Carter2019"), "Carter2019"),
+                   .condition_metadata_relabels$Carter2019$to_sha256)
   calls <- list()
   local_mocked_bindings(
     .HongAndReed2021_Carter2019_simMA = function(k, delta, tau, qrpEnv, censorFunc) {
@@ -38,13 +39,13 @@ test_that("only the exact legacy Carter label correction is allowed", {
   catalog_conditions <- function(x) list(Carter2019 = x)
   check <- function(old, new) .check_frozen_conditions(list(conditions = catalog_conditions(old)),
                                                        catalog_conditions(new))
-  expect_identical(check(legacy, corrected)$Carter2019, .carter_condition_relabel)
+  expect_identical(check(legacy, corrected)$Carter2019, .condition_metadata_relabels$Carter2019)
   expect_length(check(corrected, corrected), 0)
   expect_error(check(corrected, legacy), "Existing frozen condition")
   expect_error(check(legacy, corrected[nrow(corrected):1, ]), "Existing frozen condition")
   reverse_rows <- rev(seq_len(nrow(legacy)))
   expect_identical(check(legacy[reverse_rows, ], corrected[reverse_rows, ])$Carter2019,
-                   .carter_condition_relabel)
+                   .condition_metadata_relabels$Carter2019)
   partial <- legacy
   partial[20, c("bias", "QRP")] <- corrected[20, c("bias", "QRP")]
   expect_error(check(legacy, partial), "Existing frozen condition")
@@ -59,8 +60,9 @@ test_that("Carter condition checksums do not depend on locale collation", {
   corrected <- dgm_conditions("Carter2019")
   for (locale in c("C", "en_US.UTF-8", "English_United States.utf8")) {
     if (nzchar(suppressWarnings(Sys.setlocale("LC_COLLATE", locale)))) {
-      expect_identical(.carter_condition_hash(corrected), .carter_condition_relabel$to_sha256)
-      expect_identical(.carter_condition_hash(legacy_carter_conditions()), .carter_condition_relabel$from_sha256)
+      expect_identical(.condition_table_hash(corrected, "Carter2019"), .condition_metadata_relabels$Carter2019$to_sha256)
+      expect_identical(.condition_table_hash(legacy_carter_conditions(), "Carter2019"),
+                       .condition_metadata_relabels$Carter2019$from_sha256)
     }
   }
 })
@@ -98,7 +100,7 @@ test_that("Carter relabeling updates the canonical CSV and release provenance to
   newer <- plan()
   expect_identical(newer$source_commit, new_commit)
   expect_identical(newer$condition_metadata_corrections$Carter2019,
-                   c(.carter_condition_relabel, list(release = "test.corrected")))
+                   c(.condition_metadata_relabels$Carter2019, list(release = "test.corrected")))
   expect_identical(newer$assets[[1]]$sha256, corrected_csv$sha256)
   expect_warning(old_table <- benchmark_conditions("Carter2019", base), "original swapped")
   expect_identical(old_table, legacy)

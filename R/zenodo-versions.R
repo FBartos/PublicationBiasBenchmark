@@ -226,7 +226,7 @@
 # carry the publication block exactly; otherwise the previous file is restored.
 .write_catalog_file <- function(path, catalog) {
   expected <- catalog$publication
-  .write_json_verified(path, catalog, history_dir = file.path(dirname(path), "catalog-history"),
+  .write_json_verified(path, catalog, history_dir = file.path(dirname(path), "catalog-history"), digits = 17L,
     verify = function(installed) {
       parsed <- .parse_json_bytes(.read_bytes(installed))
       .validate_catalog(parsed)
@@ -293,7 +293,7 @@
   catalog$publication <- NULL
   catalog$assets <- lapply(catalog$assets, function(x) { x$local_path <- NULL; x$record_id <- NULL; x })
   catalog$archives <- lapply(catalog$archives, function(x) { x$local_path <- NULL; x$build_fingerprint <- NULL; x$record_id <- NULL; x })
-  .canonical_json(catalog)
+  .canonical_json(catalog, digits = 17L)
 }
 
 # The record IDs of a staged catalog: archives and assets of a DGM that this plan

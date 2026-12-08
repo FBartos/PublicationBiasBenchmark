@@ -11,7 +11,8 @@
 #' @param method Character vector of method names
 #' @param method_setting Character vector of method settings, must be same length as method
 #' @param conditions Data frame of conditions from dgm_conditions(). If NULL, the
-#' selected release's frozen conditions are used when \code{results_source = "release"} and
+#' selected release's conditions on the current interface scale are used when
+#' \code{results_source = "release"} and
 #' \code{dgm_conditions(dgm_name)} otherwise. With local results and release replacements
 #' the package's conditions are used, and the release replacement results must cover
 #' each of them (missing repetitions are an error).
@@ -57,6 +58,12 @@
 #' new method's failures with published results of established methods.
 #' @param ... Additional arguments passed to measure functions
 #'
+#' @details
+#' True effects are used as supplied and must be on the scale of the estimates.
+#' For archived fits, \code{benchmark_conditions()} supplies the conditions on
+#' the current simulation interface scale. Likelihood-ratio matching uses zero
+#' in the selected true-effect column to identify the null.
+#'
 #' @return TRUE upon successfully computation of the results file
 #'
 #' @export
@@ -82,7 +89,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
 
   # Get DGM conditions
   if (is.null(conditions))
-    conditions <- if (results_source == "release") .catalog_conditions(benchmark_catalog(release), dgm_name) else dgm_conditions(dgm_name)
+    conditions <- if (results_source == "release") .release_conditions(benchmark_catalog(release), dgm_name) else dgm_conditions(dgm_name)
 
   # Validate method_replacements
   if (!is.null(method_replacements)) {
@@ -151,6 +158,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
     existing_results <- NULL
   }
 
+  true_effects <- conditions[, true_effect_col]
   measure_out <- list()
 
   # Create dynamic column names based on measure
@@ -371,7 +379,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
       }
 
       # Get the true effect for this condition
-      true_effect <- conditions[conditions$condition_id == condition, true_effect_col]
+      true_effect <- true_effects[conditions$condition_id == condition]
 
       # Compute measure and MCSE based on measure type
       if (measure_name == "convergence") {
@@ -628,6 +636,7 @@ method_condition_results_replacement <- function(method_condition_results, metho
 #' @param verbose Print detailed progress of the calculation.
 #' @inheritParams compute_single_measure
 #' @inheritParams download_dgm_datasets
+#' @inherit compute_single_measure details
 #'
 #' @return TRUE upon successfully computation of the results file
 #'

@@ -320,9 +320,9 @@
   invisible(TRUE)
 }
 
-.json_bytes <- function(object, pretty = FALSE) {
+.json_bytes <- function(object, pretty = FALSE, digits = NA) {
   text <- as.character(jsonlite::toJSON(object, auto_unbox = TRUE, pretty = pretty, null = "null",
-                                        digits = NA, dataframe = "rows"))
+                                        digits = digits, dataframe = "rows"))
   c(charToRaw(enc2utf8(text)), as.raw(10L))
 }
 
@@ -332,8 +332,8 @@
 }
 
 # JSON files are LF-terminated, UTF-8, and must parse before anything is replaced.
-.write_json_verified <- function(path, object, pretty = FALSE, history_dir = NULL, verify = NULL) {
-  bytes <- .json_bytes(object, pretty)
+.write_json_verified <- function(path, object, pretty = FALSE, history_dir = NULL, verify = NULL, digits = NA) {
+  bytes <- .json_bytes(object, pretty, digits = digits)
   parsed <- tryCatch(.parse_json_bytes(bytes), error = function(error) NULL)
   if (!is.list(parsed)) stop("Cannot serialise ", basename(path), " as JSON; nothing was replaced.", call. = FALSE)
   .write_file_verified(path, bytes, verify, history_dir)
@@ -348,7 +348,9 @@
 
 ## Plan identity and publication state ----------------------------------------
 
-.canonical_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, digits = NA, null = "null"))
+.canonical_json <- function(x, digits = NA) {
+  as.character(jsonlite::toJSON(x, auto_unbox = TRUE, digits = digits, null = "null"))
+}
 .canonical_fingerprint <- function(x) digest::digest(.canonical_json(x), algo = "sha256", serialize = FALSE)
 
 .strip_local_paths <- function(catalog) {

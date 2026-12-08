@@ -25,6 +25,8 @@ Any analysis based on a given release can therefore be reproduced exactly.
 
 The Carter2019 condition labels in releases 2026.1 and 2026.2 interchange publication selection (`bias`) and questionable research practices (`QRP`). `benchmark_conditions()` warns when it returns these labels. A corrected release can retain each condition ID and reuse the associated datasets, fits, and per-condition measures.
 
+The binary Stanley2017 condition tables in those releases stored `mean_effect` as a risk difference and `effect_heterogeneity` as a probability-scale standard deviation. `benchmark_conditions()` presents the corresponding nominal log odds ratios and reference heterogeneity at the 10% control risk. The original settings remain in `benchmark_catalog(release)$conditions`. The measures archived in those releases retain the original scoring.
+
 ## Which Release Am I Using?
 
 Each version of the package uses a default release, usually the latest one at the time the package version was released.

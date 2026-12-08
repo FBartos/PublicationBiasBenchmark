@@ -98,14 +98,15 @@ benchmark_resource <- function(path, dgm_name, kind, method = NULL, method_setti
     index <- match(old$condition_id, current$condition_id)
     if (nrow(old) != nrow(current) || anyNA(index))
       stop("New conditions are not allowed for a published DGM; create a new DGM.", call. = FALSE)
-    if (identical(jsonlite::toJSON(old, dataframe = "rows", digits = NA),
-                  jsonlite::toJSON(current[index, names(old), drop = FALSE], dataframe = "rows", digits = NA)))
+    if (identical(jsonlite::toJSON(old, dataframe = "rows", digits = 17L),
+                  jsonlite::toJSON(current[index, names(old), drop = FALSE], dataframe = "rows", digits = 17L)))
       next
-    if (identical(dgm, "Carter2019") &&
+    relabel <- .condition_metadata_relabels[[dgm]]
+    if (!is.null(relabel) &&
         identical(index, seq_len(nrow(old))) &&
-        identical(.carter_condition_hash(old), .carter_condition_relabel$from_sha256) &&
-        identical(.carter_condition_hash(current), .carter_condition_relabel$to_sha256)) {
-      corrections$Carter2019 <- .carter_condition_relabel
+        identical(.condition_table_hash(old, dgm), relabel$from_sha256) &&
+        identical(.condition_table_hash(current, dgm), relabel$to_sha256)) {
+      corrections[[dgm]] <- relabel
       next
     }
     stop("Existing frozen condition definitions cannot change between releases.", call. = FALSE)
@@ -179,10 +180,11 @@ benchmark_resource <- function(path, dgm_name, kind, method = NULL, method_setti
 #' is an owner or manager of the benchmark community (the gate), take an exclusive
 #' lock on the state directory and bind the state to the plan. The gate protects
 #' this package's entry points; it is not a security boundary for Zenodo itself.
-#' To correct the legacy Carter2019 labels, supply the corrected condition table
-#' and replace \code{Carter2019/metadata/canonical-conditions.csv} in the same
-#' plan. Supply the full Git SHA of the commit defining the corrected conditions
-#' as \code{source_commit}. The catalog records the correction.
+#' For the Carter2019 and Stanley2017 metadata corrections, supply the corrected
+#' conditions and the matching replacement \code{canonical-conditions.csv}.
+#' Supply the full Git SHA defining the corrected conditions as
+#' \code{source_commit}. A Stanley2017 correction also requires the recomputed
+#' measure tables. The catalog records the condition corrections.
 #' @name publish_benchmark_release
 #' @keywords internal
 NULL
@@ -236,20 +238,33 @@ plan_benchmark_release <- function(release, files, conditions = NULL, previous =
   if (length(corrections)) {
     if (!.scalar_string(source_commit) || !grepl("^[0-9a-f]{40}$", source_commit) ||
         (.scalar_string(base$source_commit) && startsWith(source_commit, base$source_commit)))
-      stop("Supply the corrected Carter2019 source_commit as a full Git SHA.", call. = FALSE)
-    condition_metadata_corrections$Carter2019 <- c(corrections$Carter2019, list(release = release))
+      stop("Supply the corrected ", paste(names(corrections), collapse = " and "),
+           " source_commit as a full Git SHA.", call. = FALSE)
+    for (dgm in names(corrections))
+      condition_metadata_corrections[[dgm]] <- c(corrections[[dgm]], list(release = release))
   }
-  csv_id <- "Carter2019/metadata/canonical-conditions.csv"
-  csv <- Filter(function(file) identical(file$id, csv_id), files)
-  if (length(corrections) && (!csv_id %in% replace || !length(csv)))
-    stop("Replace the Carter2019 canonical-conditions.csv when correcting the frozen labels.", call. = FALSE)
-  if (length(csv)) {
-    carter_conditions <- .catalog_conditions(list(conditions = conditions), "Carter2019")
-    csv_conditions <- .read_resource_csv(csv[[1]]$local_path)
-    index <- match(carter_conditions$condition_id, csv_conditions$condition_id)
-    if (!identical(index, seq_len(nrow(carter_conditions))) ||
-        !identical(.carter_condition_hash(csv_conditions), .carter_condition_hash(carter_conditions)))
-      stop("The Carter2019 canonical-conditions.csv must match the frozen condition table.", call. = FALSE)
+  for (dgm in names(.condition_metadata_relabels)) {
+    csv_id <- paste0(dgm, "/metadata/canonical-conditions.csv")
+    csv <- Filter(function(file) identical(file$id, csv_id), files)
+    if (!is.null(corrections[[dgm]]) && (!csv_id %in% replace || !length(csv)))
+      stop("Replace the ", dgm, " canonical-conditions.csv when correcting the frozen conditions.", call. = FALSE)
+    if (length(csv)) {
+      frozen <- .catalog_conditions(list(conditions = conditions), dgm)
+      csv_conditions <- .read_resource_csv(csv[[1]]$local_path)
+      for (column in intersect(names(frozen)[vapply(frozen, is.list, logical(1))], names(csv_conditions)))
+        csv_conditions[[column]] <- lapply(csv_conditions[[column]], jsonlite::fromJSON)
+      index <- match(frozen$condition_id, csv_conditions$condition_id)
+      if (!identical(index, seq_len(nrow(frozen))) ||
+          !identical(.condition_table_hash(csv_conditions, dgm), .condition_table_hash(frozen, dgm)))
+        stop("The ", dgm, " canonical-conditions.csv must match the frozen condition table.", call. = FALSE)
+    }
+  }
+  if (!is.null(corrections$Stanley2017)) {
+    scores <- Filter(function(asset) asset$dgm == "Stanley2017" && asset$kind %in% c("measures", "pairwise"),
+                     base$assets)
+    score_ids <- vapply(scores, `[[`, character(1), "id")
+    if (!all(score_ids %in% intersect(replace, vapply(files, `[[`, character(1), "id"))))
+      stop("Supply the recomputed Stanley2017 measures with explicit replacements.", call. = FALSE)
   }
   if (is.null(source_commit) && !is.null(base)) source_commit <- base$source_commit
   catalog <- list(schema_version = 1L, release = release, sandbox = sandbox,
