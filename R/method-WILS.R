@@ -27,6 +27,9 @@
 #'   \item{\code{"example"}}{The example version consistently uses residuals from the
 #'        t ~ Precision regression to identify studies to remove across all iterations.}
 #' }
+#' When trimming leaves a single study, the final regression has no residual
+#' degrees of freedom and the fit fails with an error (recorded as not converged
+#' by [run_method()]) in both settings.
 #'
 #' @references
 #'  \insertAllCited{}
@@ -57,6 +60,11 @@ method.WILS <- function(method_name, data, settings = NULL) {
   fit         <- .method_WILS_compute(y = effect_sizes, se = standard_errors, version = settings$version)
   final_model <- fit[["final_model"]]
   final_data  <- fit[["data_trimmed"]]
+
+  # Trimming can leave a single study: the final regression then has no
+  # residual degree of freedom for the standard error, interval and test
+  if (stats::df.residual(final_model) < 1)
+    stop("WILS trimmed the data to a single study, leaving no residual degrees of freedom for the final regression", call. = FALSE)
 
   # Extract results
   coefficients    <- stats::coef(final_model)

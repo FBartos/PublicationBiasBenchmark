@@ -35,6 +35,9 @@ excess statistical significance (ESS) for subsequent iterations.}
 \item{\code{"example"}}{The example version consistently uses residuals from the
 t ~ Precision regression to identify studies to remove across all iterations.}
 }
+When trimming leaves a single study, the final regression has no residual
+degrees of freedom and the fit fails with an error (recorded as not converged
+by \code{\link[=run_method]{run_method()}}) in both settings.
 }
 \examples{
 # Generate some example data

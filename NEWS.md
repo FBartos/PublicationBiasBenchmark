@@ -6,6 +6,7 @@
  - `AK` (`AK1` and `AK2`) reports the two-sided t-test p-value of the effect, with the degrees of freedom of its confidence interval. It had reported the t density at the test statistic (`dt()`), inherited from Hong and Reed's code.
  - `WLS`, `PET`, `PEESE`, `PETPEESE`, `WAAPWLS` and `WILS` build the confidence interval with the t quantile of the residual degrees of freedom of the regression that supplies the estimate, so the interval agrees with the t-test p-value. They had used `estimate ± 1.96 * SE`, which undercovers with few studies.
  - `PETPEESE` switches to PEESE only when PET's effect is positive and its two-sided p-value is at most `conditional_alpha` (0.10), as in the simulation code of Carter et al. (2019) and Hong and Reed (2021). A significantly negative PET effect had also triggered PEESE; it now keeps PET.
+ - `WILS` (both settings) fails with an error when trimming leaves a single study, so the fit is recorded as not converged. It had returned that study's estimate with a missing standard error, interval and p-value as a converged fit.
 
 # PublicationBiasBenchmark 0.4.0
 ## Features

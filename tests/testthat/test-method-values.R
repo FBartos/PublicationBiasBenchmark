@@ -112,3 +112,23 @@ test_that("PET-PEESE switches to PEESE only for a significantly positive PET eff
   expect_equal(result$selected_method, "PEESE")
   expect_equal(result$estimate, stats::coef(peese_model)[[1]])
 })
+
+test_that("WILS fails when trimming leaves a single study", {
+
+  # three significant studies: both settings trim two of them
+  data <- data.frame(
+    yi  = c(0.402, 0.630, 0.3225),
+    sei = c(0.200, 0.300, 0.1500)
+  )
+
+  for (setting in c("default", "example")) {
+    retained <- .method_WILS_compute(data$yi, data$sei, version = method_settings("WILS")[[setting]]$version)$data_trimmed
+    expect_equal(nrow(retained), 1, info = setting)
+
+    result <- run_method("WILS", data, setting, silent = TRUE)
+    expect_false(result$convergence, info = setting)
+    expect_true(is.na(result$estimate), info = setting)
+    expect_true(is.na(result$n_removed), info = setting)
+    expect_match(result$note, "WILS trimmed the data to a single study", fixed = TRUE, info = setting)
+  }
+})
