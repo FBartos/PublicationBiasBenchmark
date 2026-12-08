@@ -19,9 +19,13 @@
 #' @details
 #' The following settings are implemented \describe{
 #'   \item{\code{"default"}}{
-#'        (\code{conditional_alpha = 0.10}) determines whether to use PET
-#'        (PET's effect is not significant at alpha = 0.10 or PEESE estimate
-#'        (PET's effect is significant at alpha = 0.10)}
+#'        (\code{conditional_alpha = 0.10}) reports the PEESE estimate when PET's
+#'        effect is positive and its two-sided p-value is at most 0.10 (a
+#'        one-sided test of a positive effect at 0.05), and the PET estimate
+#'        otherwise, including when PET's effect is significantly negative. This
+#'        is the rule of the simulation code of
+#'        \insertCite{carter2019correcting;textual}{PublicationBiasBenchmark} and
+#'        \insertCite{hong2021using;textual}{PublicationBiasBenchmark}.}
 #' }
 #'
 #' @return Data frame with PET-PEESE results
@@ -57,15 +61,18 @@ method.PETPEESE <- function(method_name, data, settings) {
 
   pet_model <- stats::lm(effect_sizes ~ standard_errors, weights = 1/standard_errors^2)
 
-  # Extract PET's effect size test p-value
-  PET_pval <- summary(pet_model)$coefficients["(Intercept)", "Pr(>|t|)"]
+  # Extract PET's effect size estimate and two-sided test p-value
+  PET_estimate <- stats::coef(pet_model)[["(Intercept)"]]
+  PET_pval     <- summary(pet_model)$coefficients["(Intercept)", "Pr(>|t|)"]
 
-  if (PET_pval > settings[["conditional_alpha"]]) {
-    petpeese_model  <- pet_model
-    selected_method <- "PET"
-  } else {
+  # Directional rule: PEESE only for a positive PET effect significant at
+  # conditional_alpha; a significantly negative PET effect keeps PET
+  if (PET_pval <= settings[["conditional_alpha"]] && PET_estimate > 0) {
     petpeese_model  <- stats::lm(effect_sizes ~ I(standard_errors^2), weights = 1/standard_errors^2)
     selected_method <- "PEESE"
+  } else {
+    petpeese_model  <- pet_model
+    selected_method <- "PET"
   }
 
   # Extract results

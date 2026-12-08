@@ -87,3 +87,28 @@ test_that("weighted-regression methods report t-based confidence intervals", {
                    paste("WILS", setting))
   }
 })
+
+test_that("PET-PEESE switches to PEESE only for a significantly positive PET effect", {
+
+  # PET intercept significantly negative (two-sided p <= 0.10)
+  data <- data.frame(
+    yi  = c(-0.10, 0.02, 0.15, 0.20, 0.38, 0.41, 0.62, 0.70, 0.83, 0.98),
+    sei = c( 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50)
+  )
+  pet_model <- stats::lm(yi ~ sei, data = data, weights = 1 / sei^2)
+  pet_test  <- summary(pet_model)$coefficients["(Intercept)", ]
+  expect_lt(pet_test[["Estimate"]], 0)
+  expect_lte(pet_test[["Pr(>|t|)"]], 0.10)
+
+  result <- run_method("PETPEESE", data)
+  expect_equal(result$selected_method, "PET")
+  expect_equal(result$estimate, pet_test[["Estimate"]])
+  expect_equal(result$p_value,  pet_test[["Pr(>|t|)"]])
+
+  # mirrored data: PET intercept significantly positive, so PEESE is reported
+  mirrored    <- transform(data, yi = -yi)
+  peese_model <- stats::lm(yi ~ I(sei^2), data = mirrored, weights = 1 / sei^2)
+  result      <- run_method("PETPEESE", mirrored)
+  expect_equal(result$selected_method, "PEESE")
+  expect_equal(result$estimate, stats::coef(peese_model)[[1]])
+})
