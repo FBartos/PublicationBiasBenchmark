@@ -129,10 +129,16 @@ branding, which are checked on every release. Catalog publication continues the
 existing native version family with a new DOI.
 
 A correction to an existing logical shard requires its ID in `replace`. The new
-catalog selects corrected bytes; earlier catalogs retain the old references. Frozen
-conditions and dataset coverage cannot grow for an existing DGM (plans of both
-schemas reject added, removed or changed condition rows); add a new DGM identifier
-for new conditions or datasets. Corrections of existing dataset assets are allowed
+catalog selects corrected bytes, and earlier catalogs retain the old references.
+Frozen conditions and dataset coverage cannot grow for an existing DGM. Add a new
+DGM identifier for new conditions or datasets. The planner permits one exact
+label correction for Carter2019. It checks the hashes of the legacy table and
+the table with `bias` and `QRP` swapped in place. Supply the corrected conditions,
+replace `Carter2019/metadata/canonical-conditions.csv` with that same table, and
+set `source_commit` to the full Git SHA of the corrected source. The catalog records both table
+hashes. The legacy `dgm-conditions.RDS` is a historical source file that contains
+Stanley2017 rows. The canonical CSV and `benchmark_conditions()` supply the
+Carter2019 definitions. Corrections of existing dataset assets are allowed
 explicitly, but affected results and derived measures must be recomputed, supplied
 and listed in `replace` in the same release. Result corrections or additions
 invalidate affected ordinary, replacement and pairwise measures. The publisher

@@ -262,10 +262,10 @@ test_that("frozen conditions are checked by one helper", {
   for (name in names(cases))
     expect_error(plan(cases[[name]][[1]]), cases[[name]][[2]], fixed = TRUE, info = name)
   expect_error(.check_frozen_conditions(base, edit(function(x) x[1, ])), "New conditions", fixed = TRUE)
-  expect_true(.check_frozen_conditions(NULL, list()))
+  expect_length(.check_frozen_conditions(NULL, list()), 0)
   # Reordered rows and additional DGMs are allowed.
-  expect_true(.check_frozen_conditions(base, edit(function(x) x[2:1, ])))
-  expect_true(.check_frozen_conditions(base, c(base$conditions, list(new_dgm = data.frame(condition_id = 1L, mean_effect = 0)))))
+  expect_length(.check_frozen_conditions(base, edit(function(x) x[2:1, ])), 0)
+  expect_length(.check_frozen_conditions(base, c(base$conditions, list(new_dgm = data.frame(condition_id = 1L, mean_effect = 0)))), 0)
   expect_identical(plan(base$conditions)$catalog$conditions, base$conditions)
 })
 

@@ -44,3 +44,8 @@ Public downloads do not require a Zenodo token. A package release pins its
 default catalog; another release or a local catalog can be selected explicitly.
 Parsed catalogs are reused by content hash; cached bytes are verified before use.
 }
+\details{
+The Carter2019 condition tables in releases 2026.1 and 2026.2 have the
+original swapped \code{bias} and \code{QRP} labels. \code{benchmark_conditions()}
+warns when it returns this table.
+}

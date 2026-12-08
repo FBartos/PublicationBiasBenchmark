@@ -23,6 +23,8 @@ A release is a fixed snapshot of the whole benchmark: once published, it never c
 When new methods are added or an error is corrected, a new release is published and the older ones remain available.
 Any analysis based on a given release can therefore be reproduced exactly.
 
+The Carter2019 condition labels in releases 2026.1 and 2026.2 interchange publication selection (`bias`) and questionable research practices (`QRP`). `benchmark_conditions()` warns when it returns these labels. A corrected release can retain each condition ID and reuse the associated datasets, fits, and per-condition measures.
+
 ## Which Release Am I Using?
 
 Each version of the package uses a default release, usually the latest one at the time the package version was released.

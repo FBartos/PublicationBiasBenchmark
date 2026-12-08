@@ -1,3 +1,7 @@
+# PublicationBiasBenchmark 0.5.0
+## Fixes
+ - Carter2019 now uses the publication-selection and questionable-research-practice settings as named. Preset condition IDs still reproduce their archived datasets. Manually supplied settings that relied on the earlier swap need to be updated. Public condition tables from releases 2026.1 and 2026.2 retain their original labels and trigger a warning.
+
 # PublicationBiasBenchmark 0.4.0
 ## Features
  - The benchmark data moved from OSF to [Zenodo](https://zenodo.org/communities/publicationbiasbenchmark/) and are published in versioned releases. Each package version uses a default release; `list_benchmark_releases()` lists the available releases and the `release` argument of the download and retrieve functions selects one. See the new "Releases" article.

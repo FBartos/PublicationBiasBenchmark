@@ -12,6 +12,10 @@
 #' @return list_benchmark_releases returns a data frame. benchmark_catalog returns
 #' a validated list; list_benchmark_resources returns a data frame of file references.
 #' benchmark_conditions returns the release's frozen condition data frame.
+#' @details
+#' The Carter2019 condition tables in releases 2026.1 and 2026.2 have the
+#' original swapped \code{bias} and \code{QRP} labels. \code{benchmark_conditions()}
+#' warns when it returns this table.
 #' @name benchmark_catalog
 NULL
 
@@ -141,10 +145,30 @@ benchmark_catalog <- function(release = NULL) {
   }))
 }
 
+.carter_condition_hash <- function(conditions) {
+  columns <- sort(names(conditions), method = "radix")
+  rows <- jsonlite::toJSON(conditions[order(conditions$condition_id), columns, drop = FALSE],
+                          dataframe = "rows", digits = NA)
+  digest::digest(as.character(rows), algo = "sha256", serialize = FALSE)
+}
+
+.carter_condition_relabel <- list(
+  from_sha256 = "83c26b9c4abbdd0f74ab2bef6eee4eb61f480cfbfb8e266e33ce7ca4489c79fc",
+  to_sha256 = "0a9003a66c72b0c735849144b9da574b2b31d3e5c156e0f54c61d999fc0daf95",
+  reason = "The original simulator call reversed the publication-selection and QRP arguments."
+)
+
 #' @rdname benchmark_catalog
 #' @export
 benchmark_conditions <- function(dgm_name, release = NULL) {
-  .catalog_conditions(benchmark_catalog(release), dgm_name)
+  catalog <- benchmark_catalog(release)
+  conditions <- .catalog_conditions(catalog, dgm_name)
+  if (identical(dgm_name, "Carter2019") &&
+      identical(.carter_condition_hash(conditions), .carter_condition_relabel$from_sha256)) {
+    warning("Carter2019 in release '", catalog$release,
+            "' retains the original swapped 'bias' and 'QRP' labels.", call. = FALSE)
+  }
+  conditions
 }
 
 .select_assets <- function(catalog, dgm_name = NULL, kind = NULL, method = NULL,
