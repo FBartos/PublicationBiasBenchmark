@@ -25,7 +25,7 @@ common_scale <- TRUE
 
 ## Subset: Standardized Mean Difference Effect Sizes
 
-`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$environment == "Cohens_d"],])) `
+`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$environment == "SMD"],])) `
 
 ### Average Performance {.tabset .tabset-fade .tabset-pills}
 
@@ -66,7 +66,7 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicab
 
 ## Subset: Log Odd Ratio Effect Sizes
 
-`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$environment == "LogOR"],])) `
+`r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$environment == "logOR"],])) `
 
 ### Average Performance {.tabset .tabset-fade .tabset-pills}
 
@@ -97,7 +97,7 @@ Note that the methods might differ in convergence rate and are therefore not com
 
 ### By-Condition Performance (Replacement in Case of Non-Convergence) {.tabset .tabset-fade .tabset-pills}
 
-
+`r paste0(method_replacement_text())`
 
 ```{r, include = FALSE}
   this_results <- results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$environment == "logOR"],]
