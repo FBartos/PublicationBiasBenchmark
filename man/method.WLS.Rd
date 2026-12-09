@@ -20,7 +20,9 @@ Data frame with WLS results
 Implements the Weighted Least Squares method for meta-analysis.
 WLS fits a weighted regression model with effect sizes as the outcome
 and weights based on the inverse of the squared standard errors.
-The intercept represents the weighted average effect size estimate.
+The intercept represents the weighted average effect size estimate. Its
+confidence interval and p-value use the t distribution with the residual
+degrees of freedom of the regression (k - 1).
 }
 \examples{
 # Generate some example data

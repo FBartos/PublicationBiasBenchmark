@@ -37,25 +37,25 @@ create_raincloud_plot(this_results, "bias", "Bias", ylim_range = c(-0.5, 0.5), r
 ```
 
 Bias is the average difference between the meta-analytic estimate and the true effect across simulation runs. Ideally, this value should be close to 0.
-`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the average bias is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of bias values on the corresponding outcome scale." else "Values lower than -0.5 or larger than 0.5 are visualized as -0.5 and 0.5 respectively."`
+`r if (!common_scale) "Methods are compared using condition-wise ranks of the absolute bias. Direct comparison using the average bias is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of bias values on the corresponding outcome scale." else "Values lower than -0.5 or larger than 0.5 are visualized as -0.5 and 0.5 respectively."`
 
 #### Empirical SE
 
-```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing bias across different methods"} 
+```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing empirical SE across different methods"} 
 create_raincloud_plot(this_results, "empirical_se", "Empirical SE", ylim_range = c(0, 0.5), reference_line = 0, rank = !common_scale)
 ```
 
 The empirical SE is the standard deviation of the meta-analytic estimate across simulation runs. A lower empirical SE indicates less variability and better method performance.
-`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the empirical standard error is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of bias values on the corresponding outcome scale." else "Values larger than 0.5 are visualized as 0.5."`
+`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the empirical standard error is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of empirical standard error values on the corresponding outcome scale." else "Values larger than 0.5 are visualized as 0.5."`
 
 #### Interval Score
 
-```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing 95% confidence interval width across different methods"} 
+```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing interval score across different methods"} 
 create_raincloud_plot(this_results, "interval_score", "Interval Score", ylim_range = c(0, 100), rank = !common_scale)
 ```
 
 The interval score measures the accuracy of a confidence interval by combining its width and coverage. It penalizes intervals that are too wide or that fail to include the true value. A lower interval score indicates a better method.
-`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the interval score is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of bias values on the corresponding outcome scale." else "Values larger than 100 are visualized as 100."`
+`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the interval score is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of interval score values on the corresponding outcome scale." else "Values larger than 100 are visualized as 100."`
 
 #### 95% CI Coverage
 
@@ -77,7 +77,7 @@ create_raincloud_plot(this_results, "mean_ci_width", "95% CI Width", rank = !com
 
 #### Log Positive Likelihood Ratio
 
-```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing positive likelihood ratio across different methods"} 
+```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing log positive likelihood ratio across different methods"} 
 create_raincloud_plot(this_results[!this_results$H0,], "positive_likelihood_ratio", "Log Positive Likelihood Ratio")
 ```
 
@@ -85,7 +85,7 @@ The positive likelihood ratio is an overall summary measure of hypothesis testin
 
 #### Log Negative Likelihood Ratio
 
-```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing negative likelihood ratio across different methods"} 
+```{r fig.height = 8, echo=FALSE, warning=FALSE, fig.alt="Raincloud plot showing log negative likelihood ratio across different methods"} 
 create_raincloud_plot(this_results[!this_results$H0,], "negative_likelihood_ratio", "Log Negative Likelihood Ratio")
 ```
 

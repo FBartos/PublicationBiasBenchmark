@@ -32,8 +32,8 @@ this_tables_conditional <- make_table_summary(results_conditional[results_condit
 this_tables_replacement <- make_table_summary(results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$environment == "FE"],], common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -72,8 +72,8 @@ this_tables_conditional <- make_table_summary(results_conditional[results_condit
 this_tables_replacement <- make_table_summary(results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$environment == "RE"],], common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -112,8 +112,8 @@ this_tables_conditional <- make_table_summary(results_conditional[results_condit
 this_tables_replacement <- make_table_summary(results_replacement[results_replacement$condition_id %in% conditions$condition_id[conditions$environment == "PRE"],], common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```

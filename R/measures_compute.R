@@ -11,7 +11,8 @@
 #' @param method Character vector of method names
 #' @param method_setting Character vector of method settings, must be same length as method
 #' @param conditions Data frame of conditions from dgm_conditions(). If NULL, the
-#' selected release's frozen conditions are used when \code{results_source = "release"} and
+#' selected release's conditions on the current interface scale are used when
+#' \code{results_source = "release"} and
 #' \code{dgm_conditions(dgm_name)} otherwise. With local results and release replacements
 #' the package's conditions are used, and the release replacement results must cover
 #' each of them (missing repetitions are an error).
@@ -41,6 +42,7 @@
 #' }
 #' If multiple elements are specified within the vectors, these replacements are applied consecutively
 #' in case the previous replacements also failed to converge.
+#' A method without an entry is scored without replacement.
 #' Defaults to \code{NULL}, i.e., omitting repetitions without converged results on method-by-method basis.
 #' @param n_repetitions Number of repetitions in each condition. Used to verify that the results contain all
 #' repetitions (an error is thrown if any repetition is missing) and for method replacement. Defaults to \code{1000}.
@@ -56,6 +58,20 @@
 #' \code{results_source}. Use \code{replacement_source = "release"} to replace a
 #' new method's failures with published results of established methods.
 #' @param ... Additional arguments passed to measure functions
+#'
+#' @details
+#' True effects are used as supplied and must be on the scale of the estimates.
+#' For archived fits, \code{benchmark_conditions()} supplies the conditions on
+#' the current simulation interface scale. Likelihood-ratio matching uses zero
+#' in the selected true-effect column to identify the null. The likelihood ratios
+#' count the test decisions of the converged fits in both the alternative and its
+#' matched null condition.
+#'
+#' With \code{method_replacements}, a repetition is replaced when its fit did not
+#' converge or lacks a value the measure needs: the estimate, both interval bounds
+#' for coverage, mean CI width and interval score, or the test decision for power
+#' and the likelihood ratios (also in the matched null condition). Without
+#' replacements, such fits are omitted.
 #'
 #' @return TRUE upon successfully computation of the results file
 #'
@@ -82,7 +98,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
 
   # Get DGM conditions
   if (is.null(conditions))
-    conditions <- if (results_source == "release") .catalog_conditions(benchmark_catalog(release), dgm_name) else dgm_conditions(dgm_name)
+    conditions <- if (results_source == "release") .release_conditions(benchmark_catalog(release), dgm_name) else dgm_conditions(dgm_name)
 
   # Validate method_replacements
   if (!is.null(method_replacements)) {
@@ -151,6 +167,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
     existing_results <- NULL
   }
 
+  true_effects <- conditions[, true_effect_col]
   measure_out <- list()
 
   # Create dynamic column names based on measure
@@ -304,9 +321,11 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
         # select the null condition results
         method_condition_results_null <- method_results[method_results$condition_id == this_null_condition_id,,drop = FALSE]
 
-        # Replace results in case of missingness
+        # Replace the fits that cannot be scored (not converged or missing a value the measure needs);
+        # a method without a replacement sequence keeps dropping them
         method_name <- paste0(this_method, "-", this_method_setting)
-        if (!all(method_condition_results_null[[convergence_col]]) && !is.null(method_replacements)) {
+        if (!is.null(method_replacements[[method_name]]) &&
+            !all(.scorable_fits(method_condition_results_null, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col))) {
           method_condition_results_null <- method_condition_results_replacement(
             method_condition_results    = method_condition_results_null,
             method_name                 = method_name,
@@ -322,12 +341,16 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
           )
         }
 
+        # Score the null condition on its converged fits, as the alternative condition below
+        method_condition_results_null <- .converged_fits(method_condition_results_null, convergence_col)
       }
 
-      # Replace results in case of missingness
+      # Replace the fits that cannot be scored (not converged or missing a value the measure needs);
+      # a method without a replacement sequence keeps dropping them
       replaced    <- FALSE
       method_name <- paste0(this_method, "-", this_method_setting)
-      if (!all(method_condition_results[[convergence_col]]) && !is.null(method_replacements)) {
+      if (!is.null(method_replacements[[method_name]]) &&
+          !all(.scorable_fits(method_condition_results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col))) {
         method_condition_results <- method_condition_results_replacement(
           method_condition_results    = method_condition_results,
           method_name                 = method_name,
@@ -357,7 +380,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
 
       # Filter for converged results if we're not computing convergence measure
       if (measure_name != "convergence") {
-        method_condition_results <- method_condition_results[method_condition_results[[convergence_col]],,drop = FALSE]
+        method_condition_results <- .converged_fits(method_condition_results, convergence_col)
 
         # If no converged results remain, create NA result
         if (nrow(method_condition_results) == 0) {
@@ -371,7 +394,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
       }
 
       # Get the true effect for this condition
-      true_effect <- conditions[conditions$condition_id == condition, true_effect_col]
+      true_effect <- true_effects[conditions$condition_id == condition]
 
       # Compute measure and MCSE based on measure type
       if (measure_name == "convergence") {
@@ -518,18 +541,8 @@ method_condition_results_replacement <- function(method_condition_results, metho
   if (is.null(method_replacements[[method_name]]))
     stop(paste0("No method replacements specified for method-method_setting combination ", method_name))
 
-  # Subset converged results
-  method_condition_results <- method_condition_results[method_condition_results[[convergence_col]],,drop = FALSE]
-
-  # Remove results with missing critical columns (i.e., NAs despite convergence)
-  if (measure_name %in% c("convergence", "bias", "relative_bias", "mse", "rmse", "empirical_variance", "empirical_se")) {
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[[estimate_col]]),,drop = FALSE]
-  } else if (measure_name %in% c("coverage", "mean_ci_width", "interval_score")) {
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[[ci_lower_col]]),,drop = FALSE]
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[[ci_upper_col]]),,drop = FALSE]
-  } else if (measure_name %in% c("power", "positive_likelihood_ratio", "negative_likelihood_ratio")) {
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[["h0_rejected"]]),,drop = FALSE]
-  }
+  # Keep the fits that can be scored; the other repetitions are replaced
+  method_condition_results <- method_condition_results[.scorable_fits(method_condition_results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col),,drop = FALSE]
 
   # Find missing repetitions
   repetitions_all     <- 1:n_repetitions
@@ -555,15 +568,8 @@ method_condition_results_replacement <- function(method_condition_results, metho
     temp_replacement <- temp_replacement[temp_replacement$condition_id == condition & temp_replacement[[convergence_col]],,drop=FALSE]
     temp_replacement <- temp_replacement[temp_replacement[["repetition_id"]] %in% repetitions_missing,,drop=FALSE]
 
-    # Remove results with missing critical columns (i.e., NAs despite convergence)
-    if (measure_name %in% c("convergence", "bias", "relative_bias", "mse", "rmse", "empirical_variance", "empirical_se")) {
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[[estimate_col]]),,drop = FALSE]
-    } else if (measure_name %in% c("coverage", "mean_ci_width", "interval_score")) {
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[[ci_lower_col]]),,drop = FALSE]
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[[ci_upper_col]]),,drop = FALSE]
-    } else if (measure_name %in% c("power", "positive_likelihood_ratio", "negative_likelihood_ratio")) {
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[["h0_rejected"]]),,drop = FALSE]
-    }
+    # Use only replacement fits that can be scored
+    temp_replacement <- temp_replacement[.scorable_fits(temp_replacement, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col),,drop = FALSE]
 
     # Store information about replacement
     replaced <- paste0(replaced, paste0(paste0(replacement_key,"=",nrow(temp_replacement))), sep = ";")
@@ -577,6 +583,29 @@ method_condition_results_replacement <- function(method_condition_results, metho
   attr(method_condition_results, "replaced") <- replaced
 
   return(method_condition_results)
+}
+
+# Fits that can be scored for a measure: converged and not missing the value the measure
+# needs (the estimate, also for convergence; both interval bounds for the interval measures;
+# the test decision for power and the likelihood ratios). Replacement runs when any fit of a
+# condition cannot be scored and fills exactly those repetitions.
+.scorable_fits <- function(results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col) {
+  needed <- if (measure_name %in% c("convergence", "bias", "relative_bias", "mse", "rmse", "empirical_variance", "empirical_se")) {
+    estimate_col
+  } else if (measure_name %in% c("coverage", "mean_ci_width", "interval_score")) {
+    c(ci_lower_col, ci_upper_col)
+  } else if (measure_name %in% c("power", "positive_likelihood_ratio", "negative_likelihood_ratio")) {
+    "h0_rejected"
+  }
+  scorable <- results[[convergence_col]]
+  for (col in needed)
+    scorable <- scorable & !is.na(results[[col]])
+  return(scorable)
+}
+
+# Keep the converged fits; every measure except convergence is scored on these only
+.converged_fits <- function(results, convergence_col) {
+  results[results[[convergence_col]],,drop = FALSE]
 }
 
 # Convert confidence intervals into 0/1 p-values for testing H0: effect = 0
@@ -628,6 +657,7 @@ method_condition_results_replacement <- function(method_condition_results, metho
 #' @param verbose Print detailed progress of the calculation.
 #' @inheritParams compute_single_measure
 #' @inheritParams download_dgm_datasets
+#' @inherit compute_single_measure details
 #'
 #' @return TRUE upon successfully computation of the results file
 #'

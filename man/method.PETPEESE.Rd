@@ -19,17 +19,23 @@ Data frame with PET-PEESE results
 }
 \description{
 Implements the Precision-Effect Test and Precision-Effect Estimate with
-Standard Errors (PET-PEESE) regresses effect sizes against standard errors^2 to
-correct for publication bias. The intercept represents the bias-corrected
-effect size estimate. See
+Standard Errors (PET-PEESE) regresses effect sizes against standard errors (PET) or
+standard errors^2 (PEESE) to correct for publication bias. The intercept represents the bias-corrected
+effect size estimate. Its confidence interval and p-value use the t
+distribution with the residual degrees of freedom of the selected regression
+(k - 2). See
 \insertCite{stanley2014meta;textual}{PublicationBiasBenchmark} for details.
 }
 \details{
 The following settings are implemented \describe{
 \item{\code{"default"}}{
-(\code{conditional_alpha = 0.10}) determines whether to use PET
-(PET's effect is not significant at alpha = 0.10 or PEESE estimate
-(PET's effect is significant at alpha = 0.10)}
+(\code{conditional_alpha = 0.10}) reports the PEESE estimate when PET's
+effect is positive and its two-sided p-value is at most 0.10 (a
+one-sided test of a positive effect at 0.05), and the PET estimate
+otherwise, including when PET's effect is significantly negative. This
+is the rule of the simulation code of
+\insertCite{carter2019correcting;textual}{PublicationBiasBenchmark} and
+\insertCite{hong2021using;textual}{PublicationBiasBenchmark}.}
 }
 }
 \examples{

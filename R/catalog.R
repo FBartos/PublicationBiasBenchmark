@@ -11,7 +11,17 @@
 #' @param method_setting Optional method setting(s).
 #' @return list_benchmark_releases returns a data frame. benchmark_catalog returns
 #' a validated list; list_benchmark_resources returns a data frame of file references.
-#' benchmark_conditions returns the release's frozen condition data frame.
+#' benchmark_conditions returns the release's conditions on the scale used by
+#' the current simulation interface.
+#' @details
+#' The Carter2019 condition tables in releases 2026.1 and 2026.2 have the
+#' original swapped \code{bias} and \code{QRP} labels. \code{benchmark_conditions()}
+#' warns when it returns this table.
+#' For the legacy Stanley2017 table, it returns the binary \code{mean_effect}
+#' on the log-odds-ratio scale and heterogeneity in log odds ratio units at
+#' the 10% control risk. The raw settings remain in
+#' \code{benchmark_catalog(release)$conditions}. The published measures are
+#' preserved as part of the original release.
 #' @name benchmark_catalog
 NULL
 
@@ -141,10 +151,50 @@ benchmark_catalog <- function(release = NULL) {
   }))
 }
 
+.condition_table_hash <- function(conditions, dgm_name) {
+  columns <- sort(names(conditions), method = "radix")
+  rows <- jsonlite::toJSON(conditions[order(conditions$condition_id), columns, drop = FALSE],
+                          dataframe = "rows", digits = NA)
+  digest::digest(as.character(rows), algo = "sha256", serialize = FALSE)
+}
+
+.condition_metadata_relabels <- list(
+  Carter2019 = list(
+    from_sha256 = "83c26b9c4abbdd0f74ab2bef6eee4eb61f480cfbfb8e266e33ce7ca4489c79fc",
+    to_sha256 = "0a9003a66c72b0c735849144b9da574b2b31d3e5c156e0f54c61d999fc0daf95",
+    reason = "The original simulator call reversed the publication-selection and QRP arguments."
+  ),
+  Stanley2017 = list(
+    from_sha256 = "e45cad4b408359247d26e2fe0f3a3c77478a255e99ec91aa57161a6fc450e1c6",
+    to_sha256 = "8f7bfd848602a8b81bc76f626ca18300c22e76fc87073c3446ac0040604b7f0d",
+    reason = "Binary conditions express the nominal mean effect and reference heterogeneity in log odds ratio units."
+  )
+)
+
+.release_conditions <- function(catalog, dgm_name) {
+  conditions <- .catalog_conditions(catalog, dgm_name)
+  if (identical(dgm_name, "Stanley2017") &&
+      identical(.condition_table_hash(conditions, dgm_name), .condition_metadata_relabels$Stanley2017$from_sha256)) {
+    binary <- conditions$environment == "logOR"
+    presets <- match(conditions$mean_effect[binary], .stanley2017_binary_effects$risk_difference)
+    conditions$mean_effect[binary] <- .stanley2017_binary_effects$log_or[presets]
+    conditions$effect_heterogeneity[binary] <-
+      conditions$effect_heterogeneity[binary] / .stanley2017_reference_risk_scale
+  }
+  conditions
+}
+
 #' @rdname benchmark_catalog
 #' @export
 benchmark_conditions <- function(dgm_name, release = NULL) {
-  .catalog_conditions(benchmark_catalog(release), dgm_name)
+  catalog <- benchmark_catalog(release)
+  conditions <- .release_conditions(catalog, dgm_name)
+  if (identical(dgm_name, "Carter2019") &&
+      identical(.condition_table_hash(conditions, dgm_name), .condition_metadata_relabels$Carter2019$from_sha256)) {
+    warning("Carter2019 in release '", catalog$release,
+            "' retains the original swapped 'bias' and 'QRP' labels.", call. = FALSE)
+  }
+  conditions
 }
 
 .select_assets <- function(catalog, dgm_name = NULL, kind = NULL, method = NULL,

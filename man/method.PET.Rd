@@ -20,7 +20,8 @@ Data frame with PET results
 Implements the Precision-Effect Test for publication bias correction.
 PET regresses effect sizes against standard errors to test for and correct
 publication bias. The intercept represents the bias-corrected effect size
-estimate. See
+estimate. Its confidence interval and p-value use the t distribution with the
+residual degrees of freedom of the regression (k - 2). See
 \insertCite{stanley2014meta;textual}{PublicationBiasBenchmark} for details.
 }
 \examples{

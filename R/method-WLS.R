@@ -6,7 +6,9 @@
 #' Implements the Weighted Least Squares method for meta-analysis.
 #' WLS fits a weighted regression model with effect sizes as the outcome
 #' and weights based on the inverse of the squared standard errors.
-#' The intercept represents the weighted average effect size estimate.
+#' The intercept represents the weighted average effect size estimate. Its
+#' confidence interval and p-value use the t distribution with the residual
+#' degrees of freedom of the regression (k - 1).
 #'
 #' @param method_name Method name (automatically passed)
 #' @param data Data frame with yi (effect sizes) and sei (standard errors)
@@ -54,9 +56,11 @@ method.WLS <- function(method_name, data, settings = NULL) {
   estimate_se <- se_coefficients[1]
   estimate_p  <- p_values[1]
 
-  # Calculate confidence interval
-  estimate_lci <- estimate - 1.96 * estimate_se
-  estimate_uci <- estimate + 1.96 * estimate_se
+  # Calculate confidence interval with the t quantile of the model's residual
+  # df, matching the t-test p-value
+  t_crit       <- stats::qt(0.975, df = stats::df.residual(wls_model))
+  estimate_lci <- estimate - t_crit * estimate_se
+  estimate_uci <- estimate + t_crit * estimate_se
 
   convergence <- TRUE
   note        <- NA

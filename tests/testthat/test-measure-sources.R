@@ -143,6 +143,53 @@ test_that("omitted conditions follow the results source", {
   expect_equal(utils::read.csv(output)$condition_id, 9L)
 })
 
+test_that("Stanley log odds ratio scores use the full-precision target", {
+  root <- withr::local_tempdir()
+  log_or <- .stanley2017_binary_effects$log_or[2]
+  conditions <- data.frame(condition_id = 1:4, environment = rep(c("logOR", "SMD"), each = 2),
+                           mean_effect = c(0, log_or, 0, 0.5))
+  local_mocked_bindings(
+    .get_path = function() root,
+    dgm_conditions = function(dgm_name) conditions,
+    benchmark_catalog = function(release = NULL) list(conditions = list(Stanley2017 = conditions)),
+    retrieve_dgm_results = function(dgm_name, method, method_setting, ...) {
+      results <- source_test_results(method, method_setting, conditions$condition_id)
+      estimates <- if (method == "A") c(0, log_or, 0, 0.5) else c(0.01, 0.03, 0.01, 0.6)
+      results$estimate <- estimates[results$condition_id]
+      results$ci_lower <- results$estimate - 0.0001
+      results$ci_upper <- results$estimate + 0.0001
+      results$p_value <- ifelse(results$repetition_id <= c(2, 3, 2, 3)[results$condition_id], 0.01, 0.5)
+      results
+    }
+  )
+  scores <- function(measure) utils::read.csv(file.path(root, "Stanley2017", "measures", paste0(measure, ".csv")))
+  compute_measures("Stanley2017", "A", "default", measures = c("bias", "coverage", "positive_likelihood_ratio"),
+                   n_repetitions = 4, verbose = FALSE)
+  expect_equal(scores("bias")$bias, rep(0, 4))
+  expect_equal(scores("coverage")$coverage, rep(1, 4))
+  lr <- scores("positive_likelihood_ratio")
+  expect_equal(lr$positive_likelihood_ratio[lr$condition_id == 2], log(1.5))
+
+  comparison <- function(...) {
+    compare_measures("Stanley2017", c("A", "B"), c("default", "default"), n_repetitions = 4,
+                     results_source = "release", overwrite = TRUE, verbose = FALSE, ...)$estimate_comparison
+  }
+  default <- comparison()
+  expect_equal(default$score[default$condition_id == 2], as.numeric(default$method_a[default$condition_id == 2] == "A-default"))
+
+  override <- transform(conditions, supplied_target = c(0, 0.03, 0, 0.5))
+  compute_measures("Stanley2017", "A", "default", measures = "coverage", conditions = override,
+                   true_effect_col = "supplied_target", n_repetitions = 4, overwrite = TRUE, verbose = FALSE)
+  expect_equal(scores("coverage")$coverage, c(1, 0, 1, 1))
+  custom <- comparison(conditions = override, true_effect_col = "supplied_target")
+  expect_equal(custom$score[custom$condition_id == 2], as.numeric(custom$method_a[custom$condition_id == 2] == "B-default"))
+
+  explicit <- transform(conditions, mean_effect = c(0, 0.03, 0, 0.5))
+  compute_measures("Stanley2017", "B", "default", measures = "coverage", conditions = explicit,
+                   n_repetitions = 4, overwrite = TRUE, verbose = FALSE)
+  expect_equal(subset(scores("coverage"), method == "B" & condition_id == 2)$coverage, 1)
+})
+
 test_that("computing a measure creates the measures folder of a DGM that has none yet", {
   root <- withr::local_tempdir()
   local_mocked_bindings(.get_path = function() root)

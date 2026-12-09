@@ -10,6 +10,11 @@
 #' @inheritParams compute_single_measure
 #' @inheritParams compute_measures
 #'
+#' @details
+#' True effects are used as supplied and must be on the scale of the estimates.
+#' For archived fits, \code{benchmark_conditions()} supplies the conditions on
+#' the current simulation interface scale.
+#'
 #' @return Data frame with pairwise comparison scores in long format (method_a, method_b, score)
 #'
 #'
@@ -33,7 +38,7 @@ compare_single_measure <- function(dgm_name, measure_name, method, method_settin
 
   # Get DGM conditions
   if (is.null(conditions))
-    conditions <- if (results_source == "release") .catalog_conditions(benchmark_catalog(release), dgm_name) else dgm_conditions(dgm_name)
+    conditions <- if (results_source == "release") .release_conditions(benchmark_catalog(release), dgm_name) else dgm_conditions(dgm_name)
 
   # Validate method_replacements
   if (!is.null(method_replacements)) {
@@ -224,6 +229,7 @@ compare_single_measure <- function(dgm_name, measure_name, method, method_settin
     method_results_list[[method_key]] <- method_results
   }
 
+  true_effects <- conditions[, true_effect_col]
   comparison_out <- list()
 
   # Perform pairwise comparisons
@@ -247,7 +253,7 @@ compare_single_measure <- function(dgm_name, measure_name, method, method_settin
       )
 
       # Get the true effect for this condition
-      true_effect <- conditions[conditions$condition_id == condition, true_effect_col]
+      true_effect <- true_effects[conditions$condition_id == condition]
 
       # Filter results for this condition and converged results only
       method_a_condition <- method_a_results[method_a_results$condition_id == condition & method_a_results[[convergence_col]], , drop = FALSE]
@@ -317,6 +323,7 @@ compare_single_measure <- function(dgm_name, measure_name, method, method_settin
 #'
 #' @inheritParams compute_single_measure
 #' @inheritParams compute_measures
+#' @inherit compare_single_measure details
 #'
 #' @return Invisible list of computed comparison data frames
 #'

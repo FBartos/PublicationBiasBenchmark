@@ -81,12 +81,11 @@ benchmark_resource <- function(path, dgm_name, kind, method = NULL, method_setti
   lapply(seq_along(starts), function(i) list(start = ids[starts[i]], end = ids[ends[i]]))
 }
 
-# Frozen conditions of every published DGM must be reproduced exactly: no DGM
-# may disappear, no condition may be added or removed, and no existing condition
-# definition (columns or values) may change. conditions is a named list of data
-# frames or condition rows; base is the previous catalog (NULL for a baseline).
+# Return the metadata corrections applied to frozen conditions. Existing
+# definitions must match unless an exact, pinned correction is allowed.
 .check_frozen_conditions <- function(base, conditions) {
-  if (is.null(base)) return(invisible(TRUE))
+  corrections <- list()
+  if (is.null(base)) return(invisible(corrections))
   for (dgm in names(base$conditions)) {
     if (!length(conditions[[dgm]]))
       stop("Frozen conditions for published DGM '", dgm, "' are missing.", call. = FALSE)
@@ -99,11 +98,20 @@ benchmark_resource <- function(path, dgm_name, kind, method = NULL, method_setti
     index <- match(old$condition_id, current$condition_id)
     if (nrow(old) != nrow(current) || anyNA(index))
       stop("New conditions are not allowed for a published DGM; create a new DGM.", call. = FALSE)
-    if (!identical(jsonlite::toJSON(old, dataframe = "rows", digits = NA),
-                   jsonlite::toJSON(current[index, names(old), drop = FALSE], dataframe = "rows", digits = NA)))
-      stop("Existing frozen condition definitions cannot change between releases.", call. = FALSE)
+    if (identical(jsonlite::toJSON(old, dataframe = "rows", digits = NA),
+                  jsonlite::toJSON(current[index, names(old), drop = FALSE], dataframe = "rows", digits = NA)))
+      next
+    relabel <- .condition_metadata_relabels[[dgm]]
+    if (!is.null(relabel) &&
+        identical(index, seq_len(nrow(old))) &&
+        identical(.condition_table_hash(old, dgm), relabel$from_sha256) &&
+        identical(.condition_table_hash(current, dgm), relabel$to_sha256)) {
+      corrections[[dgm]] <- relabel
+      next
+    }
+    stop("Existing frozen condition definitions cannot change between releases.", call. = FALSE)
   }
-  invisible(TRUE)
+  invisible(corrections)
 }
 
 .validate_plan_coverage <- function(assets) {
@@ -172,6 +180,11 @@ benchmark_resource <- function(path, dgm_name, kind, method = NULL, method_setti
 #' is an owner or manager of the benchmark community (the gate), take an exclusive
 #' lock on the state directory and bind the state to the plan. The gate protects
 #' this package's entry points; it is not a security boundary for Zenodo itself.
+#' For the Carter2019 and Stanley2017 metadata corrections, supply the corrected
+#' conditions and the matching replacement \code{canonical-conditions.csv}.
+#' Supply the full Git SHA defining the corrected conditions as
+#' \code{source_commit}. A Stanley2017 correction also requires the recomputed
+#' measure tables. The catalog records the condition corrections.
 #' @name publish_benchmark_release
 #' @keywords internal
 NULL
@@ -190,7 +203,6 @@ plan_benchmark_release <- function(release, files, conditions = NULL, previous =
   if (max_files < 1 || max_files > 100 || max_files %% 1 || max_bytes <= 0 || max_bytes > 50e9)
     stop("Packing limits exceed the default Zenodo quota.", call. = FALSE)
   base <- if (is.null(previous)) NULL else benchmark_catalog(previous)
-  if (is.null(source_commit) && !is.null(base)) source_commit <- base$source_commit
   if (is.null(provenance) && !is.null(base)) provenance <- base$provenance
   if (anyDuplicated(vapply(files, `[[`, character(1), "id"))) stop("Duplicate input shard IDs.", call. = FALSE)
   if (!is.null(base) && identical(base$release, release)) stop("A new release needs a new identifier.", call. = FALSE)
@@ -221,13 +233,47 @@ plan_benchmark_release <- function(release, files, conditions = NULL, previous =
     assets[[length(assets) + 1L]] <- file
   }
   if (is.null(conditions)) conditions <- base$conditions
-  .check_frozen_conditions(base, conditions)
+  corrections <- .check_frozen_conditions(base, conditions)
+  condition_metadata_corrections <- base$condition_metadata_corrections
+  if (length(corrections)) {
+    if (!.scalar_string(source_commit) || !grepl("^[0-9a-f]{40}$", source_commit) ||
+        (.scalar_string(base$source_commit) && startsWith(source_commit, base$source_commit)))
+      stop("Supply the corrected ", paste(names(corrections), collapse = " and "),
+           " source_commit as a full Git SHA.", call. = FALSE)
+    for (dgm in names(corrections))
+      condition_metadata_corrections[[dgm]] <- c(corrections[[dgm]], list(release = release))
+  }
+  for (dgm in names(.condition_metadata_relabels)) {
+    csv_id <- paste0(dgm, "/metadata/canonical-conditions.csv")
+    csv <- Filter(function(file) identical(file$id, csv_id), files)
+    if (!is.null(corrections[[dgm]]) && (!csv_id %in% replace || !length(csv)))
+      stop("Replace the ", dgm, " canonical-conditions.csv when correcting the frozen conditions.", call. = FALSE)
+    if (length(csv)) {
+      frozen <- .catalog_conditions(list(conditions = conditions), dgm)
+      csv_conditions <- .read_resource_csv(csv[[1]]$local_path)
+      for (column in intersect(names(frozen)[vapply(frozen, is.list, logical(1))], names(csv_conditions)))
+        csv_conditions[[column]] <- lapply(csv_conditions[[column]], jsonlite::fromJSON)
+      index <- match(frozen$condition_id, csv_conditions$condition_id)
+      if (!identical(index, seq_len(nrow(frozen))) ||
+          !identical(.condition_table_hash(csv_conditions, dgm), .condition_table_hash(frozen, dgm)))
+        stop("The ", dgm, " canonical-conditions.csv must match the frozen condition table.", call. = FALSE)
+    }
+  }
+  if (!is.null(corrections$Stanley2017)) {
+    scores <- Filter(function(asset) asset$dgm == "Stanley2017" && asset$kind %in% c("measures", "pairwise"),
+                     base$assets)
+    score_ids <- vapply(scores, `[[`, character(1), "id")
+    if (!all(score_ids %in% intersect(replace, vapply(files, `[[`, character(1), "id"))))
+      stop("Supply the recomputed Stanley2017 measures with explicit replacements.", call. = FALSE)
+  }
+  if (is.null(source_commit) && !is.null(base)) source_commit <- base$source_commit
   catalog <- list(schema_version = 1L, release = release, sandbox = sandbox,
                    previous_release = if (is.null(base)) NULL else base$release,
                    package_version = package_version,
                    source_commit = source_commit,
                    provenance = provenance,
                    conditions = conditions, assets = assets)
+  catalog$condition_metadata_corrections <- condition_metadata_corrections
   .validate_catalog(catalog)
   .validate_plan_coverage(assets)
   if (!.scalar_string(community)) stop("Publication requires a community slug or UUID.", call. = FALSE)

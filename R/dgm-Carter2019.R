@@ -25,8 +25,9 @@
 #'   \item{effect_heterogeneity}{Mean effect heterogeneity}
 #'   \item{bias}{Degree of publication bias with one of following levels:
 #'   \code{"none"}, \code{"medium"}, \code{"high"}.}
-#'   \item{QRP}{Degree of questionable research practices with one of following
-#'   levels: \code{"none"}, \code{"medium"}, \code{"high"}.}
+#'   \item{QRP}{Degree of questionable research practices. The preset conditions
+#'   use \code{"none"}, \code{"medium"}, and \code{"high"}. Manually supplied
+#'   settings can also use \code{"low"}.}
 #'   \item{n_studies}{Number of effect size estimates}
 #' }
 #'
@@ -52,6 +53,10 @@
 #' (b) optional selection between two dependent variables, (c) optional use of
 #' moderators, and (d) optional stopping.
 #'
+#' The preset condition IDs retain the settings used to generate the archived
+#' data. Releases 2026.1 and 2026.2 swapped the labels for \code{bias} and
+#' \code{QRP}. Manually supplied settings now take effect as named.
+#'
 #' @return Data frame with \describe{
 #'   \item{yi}{effect size}
 #'   \item{sei}{standard error}
@@ -74,7 +79,10 @@ dgm.Carter2019 <- function(dgm_name, settings) {
   n_studies            <- settings[["n_studies"]]
 
   # Simulate data sets
-  df <- .HongAndReed2021_Carter2019_simMA(n_studies, mean_effect, effect_heterogeneity, bias, QRP)
+  df <- .HongAndReed2021_Carter2019_simMA(
+    k = n_studies, delta = mean_effect, tau = effect_heterogeneity,
+    qrpEnv = QRP, censorFunc = bias
+  )
 
   # Create result data frame
   data <- data.frame(
@@ -110,8 +118,8 @@ validate_dgm_setting.Carter2019 <- function(dgm_name, settings) {
     stop("'effect_heterogeneity' must be non-negative")
   if (length(n_studies) != 1 || !is.numeric(n_studies) || is.na(n_studies) || !is.wholenumber(n_studies) || n_studies < 1)
     stop("'n_studies' must be an integer larger targer than 0")
-  if (!length(bias) == 1 || !is.character(bias) || !bias %in% c("none", "low", "medium", "high"))
-    stop("'bias' must be a string with one of the following values: 'none', 'low', 'medium', 'high'")
+  if (!length(bias) == 1 || !is.character(bias) || !bias %in% c("none", "medium", "high"))
+    stop("'bias' must be a string with one of the following values: 'none', 'medium', 'high'")
   if (!length(QRP) == 1 || !is.character(QRP) || !QRP %in% c("none", "low", "medium", "high"))
     stop("'QRP' must be a string with one of the following values: 'none', 'low', 'medium', 'high'")
 
@@ -121,7 +129,7 @@ validate_dgm_setting.Carter2019 <- function(dgm_name, settings) {
 #' @export
 dgm_conditions.Carter2019 <- function(dgm_name) {
 
-  # Keep the same order as in Hong and Reed 2021
+  # Preserve the archived condition order. Publication selection varies before QRP.
   k_set      <- c(10, 30, 60, 100)			   	# number of studies in each MA
   delta_set  <- c(0, .2, .5, .8)				   	# true mean of effect sizes
   qrpEnv_Set <- c("none", "medium", "high")	# QRP environment
@@ -129,7 +137,7 @@ dgm_conditions.Carter2019 <- function(dgm_name) {
   tau_set    <- c(0, .2, .4)							  # heterogeneity; assumed to follow a normal distribution
 
   # params stores all possible combinations of experimental factors
-  paramsONE <- expand.grid(k=k_set, delta=delta_set, qrpEnv=qrpEnv_Set, censor=censor_set, tau=tau_set, stringsAsFactors = FALSE)
+  paramsONE <- expand.grid(k=k_set, delta=delta_set, censor=censor_set, qrpEnv=qrpEnv_Set, tau=tau_set, stringsAsFactors = FALSE)
 
 
   k_set      <- c(200, 400, 800)				  	# number of studies in each MA
@@ -139,10 +147,10 @@ dgm_conditions.Carter2019 <- function(dgm_name) {
   tau_set    <- c(0, .2, .4)							  # heterogeneity; assumed to follow a normal distribution
 
   # params stores all possible combinations of experimental factors
-  paramsTWO <- expand.grid(k=k_set, delta=delta_set, qrpEnv=qrpEnv_Set, censor=censor_set, tau=tau_set, stringsAsFactors = FALSE)
+  paramsTWO <- expand.grid(k=k_set, delta=delta_set, censor=censor_set, qrpEnv=qrpEnv_Set, tau=tau_set, stringsAsFactors = FALSE)
 
   # rename parameters
-  settings <- rbind(paramsONE, paramsTWO)
+  settings <- rbind(paramsONE, paramsTWO)[c("k", "delta", "qrpEnv", "censor", "tau")]
   colnames(settings) <- c("n_studies", "mean_effect", "QRP", "bias", "effect_heterogeneity")
 
   # attach setting id

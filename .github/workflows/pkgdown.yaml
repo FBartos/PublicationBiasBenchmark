@@ -5,8 +5,6 @@
     branches: [main, master]
   pull_request:
     branches: [main, master]
-  release:
-    types: [published]
   workflow_dispatch:
 
 name: pkgdown
@@ -20,7 +18,7 @@ concurrency:
 
 jobs:
   pkgdown:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -39,6 +37,8 @@ jobs:
         with:
           extra-packages: |
             BayesTools=url::https://cran.r-project.org/src/contrib/Archive/BayesTools/BayesTools_0.2.23.tar.gz
+            rjags=url::https://cran.r-project.org/src/contrib/Archive/rjags/rjags_4-18.tar.gz
+            runjags=url::https://cran.r-project.org/src/contrib/Archive/runjags/runjags_2.2.2-5.tar.gz
             RoBMA=url::https://cran.r-project.org/src/contrib/Archive/RoBMA/RoBMA_3.6.1.tar.gz
             any::pkgdown
             any::devtools
@@ -63,11 +63,12 @@ jobs:
 
   deploy:
     needs: pkgdown
+    # Deploy only from the default branch. A release event runs the workflow
+    # stored at its tag, so an old tag could overwrite a newer site.
     if: >-
-      github.event_name == 'release' ||
-      (github.event_name != 'pull_request' &&
-       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
-    runs-on: ubuntu-latest
+      github.event_name != 'pull_request' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:

@@ -3,12 +3,10 @@
 #' @author František Bartoš \email{f.bartos96@@gmail.com} (adapted from Hong and Reed 2021)
 #'
 #' @description
-#' Simulates two scenarios for meta-analysis studies investigating the effect
-#' of a treatment in:
-#' (1) Log Odds Ratio scenario, where the outcome is binary and effect
-#' heterogeneity is controlled by a random component, and
-#' (2) Cohen's d scenario, where the outcome is continuous and effect
-#' heterogeneity is introduced through a random component.
+#' Simulates two scenarios for meta-analysis of treatment effects. In the
+#' binary-outcome scenario, effects are specified and estimated as log odds
+#' ratios. In the continuous-outcome
+#' scenario, effects are specified and estimated as Cohen's d.
 #' Both scenarios allow for varying sample sizes and publication selection
 #' regimes, affecting the inclusion of study estimates based on their
 #' statistical significance and sign.
@@ -22,8 +20,12 @@
 #' @param settings List containing \describe{
 #'   \item{environment}{Type of the simulation environment. One of
 #'                      \code{"logOR"} or \code{"SMD"}.}
-#'   \item{mean_effect}{Mean effect}
-#'   \item{effect_heterogeneity}{Mean effect heterogeneity}
+#'   \item{mean_effect}{Nominal log odds ratio at the central event probabilities in the
+#'                      \code{"logOR"} scenario, or mean Cohen's d in the
+#'                      \code{"SMD"} scenario.}
+#'   \item{effect_heterogeneity}{For \code{"logOR"}, heterogeneity in log odds
+#'   ratio units at the 10% control risk, using a first-order conversion.
+#'   For \code{"SMD"}, the study-level standard deviation on the Cohen's d scale.}
 #'   \item{bias}{Proportion of studies affected by publication bias}
 #'   \item{n_studies}{Number of effect size estimates}
 #'   \item{sample_sizes}{Sample sizes of the effect size estimates. A vector of
@@ -36,14 +38,19 @@
 #' of a binary treatment variable (`treat = {0, 1}`) on study outcomes,
 #' incorporating both effect heterogeneity and publication selection mechanisms.
 #'
-#' In the Log Odds Ratio (\code{"logOR"}) scenario, primary studies assess the
-#' impact of treatment on a binary success indicator (`Y = 1`). The control
-#' group has a fixed 10% probability of success, while the treatment group's
-#' probability is increased by a fixed effect and a mean-zero random component,
-#' whose variance (sigma2_h) controls effect heterogeneity. Each study estimates a
-#' logistic regression, with the coefficient on `treat` (alpha1) as the effect of
-#' interest. Study sample sizes vary, resulting in different standard errors
-#' for estimated effects.
+#' In the \code{"logOR"} scenario, the control group has a 10% probability of
+#' success. The preset nominal log odds ratios of approximately 0, 0.30, and
+#' 0.54 give treatment probabilities of 0.10, 0.13, and 0.16 before study-level
+#' heterogeneity. In the absence of publication selection, a mean-zero normal
+#' random effect is added to the treatment probability with standard deviation
+#' \code{0.09 * effect_heterogeneity}. The reference conversion uses the
+#' slope of the logit at a probability of 0.10. The actual study-level log odds
+#' ratio spread varies with the treatment probability. Each study reports a log odds ratio computed
+#' from its observed event counts and the corresponding standard error.
+#' Earlier versions accepted a risk difference for \code{mean_effect}. To use
+#' the same setting, convert the old input with
+#' \code{qlogis(0.10 + risk_difference) - qlogis(0.10)}. Divide an earlier
+#' probability-scale heterogeneity setting by 0.09 to retain the same spread.
 #'
 #' In the Cohen's d (\code{"SMD"}) scenario, the outcome variable is
 #' continuous. The treatment effect is modeled as a fixed effect (alpha1) plus a
@@ -87,7 +94,9 @@ dgm.Stanley2017 <- function(dgm_name, settings) {
 
   # Simulate data sets
   if (environment == "logOR"){
-    df <- .HongAndReed2021_Stanley2017_MetaStudy_LogOR(mean_effect, effect_heterogeneity, n_studies, bias, sample_sizes)
+    risk_difference <- .stanley2017_risk_difference(mean_effect)
+    probability_sd  <- .stanley2017_probability_sd(effect_heterogeneity)
+    df <- .HongAndReed2021_Stanley2017_MetaStudy_LogOR(risk_difference, probability_sd, n_studies, bias, sample_sizes)
   } else if (environment == "SMD"){
     df <- .HongAndReed2021_Stanley2017_MetaStudy_Cohen_d(mean_effect, effect_heterogeneity, n_studies, bias, sample_sizes)
   }
@@ -162,8 +171,8 @@ dgm_conditions.Stanley2017 <- function(dgm_name) {
   param1 <- as.data.frame(expand.grid(effectSize=effectSize_List, sigH=sigH_List, PubBias=PubBias_List, m=MetaStudyN_List, SimType=simulationType,stringsAsFactors = FALSE))
 
   simulationType   <- "logOR"
-  effectSize_List  <- c(0.00, 0.03, 0.06)
-  sigH_List        <- c(0.006)
+  effectSize_List  <- .stanley2017_binary_effects$log_or
+  sigH_List        <- .stanley2017_preset_probability_sd / .stanley2017_reference_risk_scale
   PubBias_List     <- c(0.0, 0.5)
   MetaStudyN_List  <- c(5,10,20,40,80)
   param2           <- as.data.frame(expand.grid(effectSize=effectSize_List, sigH=sigH_List, PubBias=PubBias_List, m=MetaStudyN_List, SimType=simulationType,stringsAsFactors = FALSE))
@@ -179,8 +188,8 @@ dgm_conditions.Stanley2017 <- function(dgm_name) {
   param3          <- as.data.frame(expand.grid(effectSize=effectSize_List, sigH=sigH_List, PubBias=PubBias_List, m=MetaStudyN_List, SimType=simulationType,stringsAsFactors = FALSE))
 
   simulationType  <- "logOR"
-  effectSize_List <- c(0.00, 0.03, 0.06)
-  sigH_List       <- c(0.006)
+  effectSize_List <- .stanley2017_binary_effects$log_or
+  sigH_List       <- .stanley2017_preset_probability_sd / .stanley2017_reference_risk_scale
   PubBias_List    <- c(0.0, 0.5)
   MetaStudyN_List <- c(100,200,400,800)
   param4          <- as.data.frame(expand.grid(effectSize=effectSize_List, sigH=sigH_List, PubBias=PubBias_List, m=MetaStudyN_List, SimType=simulationType,stringsAsFactors = FALSE))
@@ -201,6 +210,34 @@ dgm_conditions.Stanley2017 <- function(dgm_name) {
   settings$condition_id <- 1:nrow(settings)
 
   return(settings)
+}
+
+# qlogis(0.10 + risk_difference) - qlogis(0.10) for the archived presets.
+.stanley2017_binary_effects <- list(
+  risk_difference = c(0, 0.03, 0.06),
+  log_or = c(0, 0.29626581614317216, 0.53899650073268690)
+)
+
+# The inverse logit slope at 0.10 and the archived probability-scale SD.
+.stanley2017_reference_risk_scale <- 0.09
+.stanley2017_preset_probability_sd <- 0.006
+
+# Settings within this distance of a preset use the archived generator input.
+# Release catalogs store 15 significant digits, and round-off in the inverse
+# conversion would otherwise alter the archived RNG stream.
+.stanley2017_preset_tolerance <- 1e-12
+
+.stanley2017_risk_difference <- function(log_or) {
+  preset <- which(abs(log_or - .stanley2017_binary_effects$log_or) < .stanley2017_preset_tolerance)
+  if (length(preset)) return(.stanley2017_binary_effects$risk_difference[preset])
+  stats::plogis(stats::qlogis(0.10) + log_or) - 0.10
+}
+
+.stanley2017_probability_sd <- function(effect_heterogeneity) {
+  preset <- .stanley2017_preset_probability_sd / .stanley2017_reference_risk_scale
+  if (abs(effect_heterogeneity - preset) < .stanley2017_preset_tolerance)
+    return(.stanley2017_preset_probability_sd)
+  .stanley2017_reference_risk_scale * effect_heterogeneity
 }
 
 ### additional simulation functions ----

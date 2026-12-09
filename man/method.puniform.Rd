@@ -27,8 +27,15 @@ hypothesis of no effect, and uses this to detect and correct for bias. See
 }
 \details{
 The following settings are implemented \describe{
-\item{\code{"default"}}{Default p-uniform analysis settings.}
-\item{\code{"star"}}{P-uniform star version of the method.}
+\item{\code{"default"}}{Original p-uniform (\code{method = "P"}, significant
+studies on the right side). \code{p_value} is twice the one-tailed p-value
+of a positive effect reported by \code{puniform::puniform()}
+(\code{pval.0}), capped at 1, so it is comparable with the two-sided
+p-values of the other methods; evidence of a negative effect gives 1.}
+\item{\code{"star"}}{P-uniform* (\code{method = "ML"}, significant studies on
+the right side). \code{p_value} is the likelihood-ratio test of no effect
+reported by \code{puniform::puni_star()} (\code{pval.0}), which is
+two-sided.}
 }
 }
 \examples{

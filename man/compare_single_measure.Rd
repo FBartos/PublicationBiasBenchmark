@@ -32,7 +32,8 @@ compare_single_measure(
 \item{method_setting}{Character vector of method settings, must be same length as method}
 
 \item{conditions}{Data frame of conditions from dgm_conditions(). If NULL, the
-selected release's frozen conditions are used when \code{results_source = "release"} and
+selected release's conditions on the current interface scale are used when
+\code{results_source = "release"} and
 \code{dgm_conditions(dgm_name)} otherwise. With local results and release replacements
 the package's conditions are used, and the release replacement results must cover
 each of them (missing repetitions are an error).}
@@ -52,6 +53,7 @@ with the "method-method_setting" combination (e.g., "RMA-default") and contain a
 }
 If multiple elements are specified within the vectors, these replacements are applied consecutively
 in case the previous replacements also failed to converge.
+A method without an entry is scored without replacement.
 Defaults to \code{NULL}, i.e., omitting repetitions without converged results on method-by-method basis.}
 
 \item{n_repetitions}{Number of repetitions in each condition. Used to verify that the results contain all
@@ -83,4 +85,9 @@ Mechanisms (DGMs). It compares method performance on a condition-by-condition
 basis using estimates. For each pair of method, if method A has an estimate
 closer to the true value than method B, it gets a score of 1, if further it
 gets 0, and if equal it gets 0.5.
+}
+\details{
+True effects are used as supplied and must be on the scale of the estimates.
+For archived fits, \code{benchmark_conditions()} supplies the conditions on
+the current simulation interface scale.
 }

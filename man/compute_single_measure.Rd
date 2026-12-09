@@ -41,7 +41,8 @@ compute_single_measure(
 \item{method_setting}{Character vector of method settings, must be same length as method}
 
 \item{conditions}{Data frame of conditions from dgm_conditions(). If NULL, the
-selected release's frozen conditions are used when \code{results_source = "release"} and
+selected release's conditions on the current interface scale are used when
+\code{results_source = "release"} and
 \code{dgm_conditions(dgm_name)} otherwise. With local results and release replacements
 the package's conditions are used, and the release replacement results must cover
 each of them (missing repetitions are an error).}
@@ -84,6 +85,7 @@ with the "method-method_setting" combination (e.g., "RMA-default") and contain a
 }
 If multiple elements are specified within the vectors, these replacements are applied consecutively
 in case the previous replacements also failed to converge.
+A method without an entry is scored without replacement.
 Defaults to \code{NULL}, i.e., omitting repetitions without converged results on method-by-method basis.}
 
 \item{n_repetitions}{Number of repetitions in each condition. Used to verify that the results contain all
@@ -114,4 +116,18 @@ This function provides a modular and extensible way to compute performance
 measures (PM) for Data-Generating Mechanisms (DGMs). It handles different types
 of measures and automatically determines the required arguments for each measure
 function.
+}
+\details{
+True effects are used as supplied and must be on the scale of the estimates.
+For archived fits, \code{benchmark_conditions()} supplies the conditions on
+the current simulation interface scale. Likelihood-ratio matching uses zero
+in the selected true-effect column to identify the null. The likelihood ratios
+count the test decisions of the converged fits in both the alternative and its
+matched null condition.
+
+With \code{method_replacements}, a repetition is replaced when its fit did not
+converge or lacks a value the measure needs: the estimate, both interval bounds
+for coverage, mean CI width and interval score, or the test decision for power
+and the likelihood ratios (also in the matched null condition). Without
+replacements, such fits are omitted.
 }

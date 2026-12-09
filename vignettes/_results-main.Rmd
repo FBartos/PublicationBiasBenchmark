@@ -96,35 +96,10 @@ for (dgm_name in dgm_names) {
     temp_conditional$bias_present <- temp_conditional$condition_id %in% conditions$condition_id[conditions$bias != 0]
     temp_replacement$bias_present <- temp_replacement$condition_id %in% conditions$condition_id[conditions$bias != 0]
   } else if (dgm_name == "Carter2019") {
-    temp_conditional$bias_present <- temp_conditional$condition_id %in% conditions$condition_id[conditions$bias != "none"]
-    temp_replacement$bias_present <- temp_replacement$condition_id %in% conditions$condition_id[conditions$bias != "none"]
+    # questionable research practices also bias the published estimates
+    temp_conditional$bias_present <- temp_conditional$condition_id %in% conditions$condition_id[conditions$bias != "none" | conditions$QRP != "none"]
+    temp_replacement$bias_present <- temp_replacement$condition_id %in% conditions$condition_id[conditions$bias != "none" | conditions$QRP != "none"]
   } 
-  
-  if (!common_scale) {
-    # add rmse and bias ranks (can be reused by the subsequent computations)
-    temp_conditional$bias_rank           <- NA
-    temp_replacement$bias_rank           <- NA
-    temp_conditional$empirical_se_rank   <- NA
-    temp_replacement$empirical_se_rank   <- NA
-    temp_conditional$rmse_rank           <- NA
-    temp_replacement$rmse_rank           <- NA
-    temp_conditional$mean_ci_width_rank  <- NA
-    temp_replacement$mean_ci_width_rank  <- NA
-    temp_conditional$interval_score_rank <- NA
-    temp_replacement$interval_score_rank <- NA
-    for (condition_id in unique(temp_conditional$condition_id)) {
-      temp_conditional$bias_rank[temp_conditional$condition_id == condition_id]           <- rank(abs(temp_conditional$bias[temp_conditional$condition_id == condition_id]), ties.method = "min")
-      temp_replacement$bias_rank[temp_replacement$condition_id == condition_id]           <- rank(abs(temp_replacement$bias[temp_replacement$condition_id == condition_id]), ties.method = "min")
-      temp_conditional$empirical_se_rank[temp_conditional$condition_id == condition_id]   <- rank(temp_conditional$empirical_se[temp_conditional$condition_id == condition_id], ties.method = "min")
-      temp_replacement$empirical_se_rank[temp_replacement$condition_id == condition_id]   <- rank(temp_replacement$empirical_se[temp_replacement$condition_id == condition_id], ties.method = "min")
-      temp_conditional$rmse_rank[temp_conditional$condition_id == condition_id]           <- rank(temp_conditional$rmse[temp_conditional$condition_id == condition_id], ties.method = "min")
-      temp_replacement$rmse_rank[temp_replacement$condition_id == condition_id]           <- rank(temp_replacement$rmse[temp_replacement$condition_id == condition_id], ties.method = "min")
-      temp_conditional$mean_ci_width_rank[temp_conditional$condition_id == condition_id]  <- rank(temp_conditional$mean_ci_width[temp_conditional$condition_id == condition_id], ties.method = "min")
-      temp_replacement$mean_ci_width_rank[temp_replacement$condition_id == condition_id]  <- rank(temp_replacement$mean_ci_width[temp_replacement$condition_id == condition_id], ties.method = "min")
-      temp_conditional$interval_score_rank[temp_conditional$condition_id == condition_id] <- rank(temp_conditional$interval_score[temp_conditional$condition_id == condition_id], ties.method = "min")
-      temp_replacement$interval_score_rank[temp_replacement$condition_id == condition_id] <- rank(temp_replacement$interval_score[temp_replacement$condition_id == condition_id], ties.method = "min")
-    }
-  }
   
   results_conditional_list[[dgm_name]] <- temp_conditional
   results_replacement_list[[dgm_name]] <- temp_replacement
@@ -136,6 +111,27 @@ rm("temp_conditional", "temp_replacement", "dgm_name")
 results_conditional <- do.call(rbind, results_conditional_list)
 results_replacement <- do.call(rbind, results_replacement_list)
 method_labels       <- unique(results_conditional$label)
+
+# measures that apply to each method (a score in at least one condition); methods
+# are left out of the rankings of measures that do not apply to them and ranked
+# last in conditions where none of their fits could be scored (see rank_methods)
+applicable_conditional <- measure_applicability(results_conditional)
+applicable_replacement <- measure_applicability(results_replacement)
+
+if (!common_scale) {
+  # add condition-wise ranks, lower is better and bias by its absolute value
+  # (can be reused by the subsequent computations)
+  results_conditional$bias_rank           <- rank_by_condition(results_conditional, abs(results_conditional$bias),  applicable_conditional[, "bias"])
+  results_replacement$bias_rank           <- rank_by_condition(results_replacement, abs(results_replacement$bias),  applicable_replacement[, "bias"])
+  results_conditional$empirical_se_rank   <- rank_by_condition(results_conditional, results_conditional$empirical_se,   applicable_conditional[, "empirical_se"])
+  results_replacement$empirical_se_rank   <- rank_by_condition(results_replacement, results_replacement$empirical_se,   applicable_replacement[, "empirical_se"])
+  results_conditional$rmse_rank           <- rank_by_condition(results_conditional, results_conditional$rmse,           applicable_conditional[, "rmse"])
+  results_replacement$rmse_rank           <- rank_by_condition(results_replacement, results_replacement$rmse,           applicable_replacement[, "rmse"])
+  results_conditional$mean_ci_width_rank  <- rank_by_condition(results_conditional, results_conditional$mean_ci_width,  applicable_conditional[, "mean_ci_width"])
+  results_replacement$mean_ci_width_rank  <- rank_by_condition(results_replacement, results_replacement$mean_ci_width,  applicable_replacement[, "mean_ci_width"])
+  results_conditional$interval_score_rank <- rank_by_condition(results_conditional, results_conditional$interval_score, applicable_conditional[, "interval_score"])
+  results_replacement$interval_score_rank <- rank_by_condition(results_replacement, results_replacement$interval_score, applicable_replacement[, "interval_score"])
+}
 ```
 
 ```{r, include = FALSE}
@@ -144,8 +140,8 @@ tables_conditional <- make_table_summary(results_conditional, common_scale = com
 tables_replacement <- make_table_summary(results_replacement, common_scale = common_scale)
 
 # add ranks
-rankings_conditional <- make_rank_summary(tables_conditional)
-rankings_replacement <- make_rank_summary(tables_replacement)
+rankings_conditional <- make_rank_summary(tables_conditional, applicable_conditional)
+rankings_replacement <- make_rank_summary(tables_replacement, applicable_replacement)
 ```
 
 `r paste0(generic_overview_text(dgm_names, results_conditional))`

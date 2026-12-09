@@ -96,5 +96,10 @@ in the GitHub repository). Staging and publishing first check that the token's a
 is an owner or manager of the benchmark community (the gate), take an exclusive
 lock on the state directory and bind the state to the plan. The gate protects
 this package's entry points; it is not a security boundary for Zenodo itself.
+For the Carter2019 and Stanley2017 metadata corrections, supply the corrected
+conditions and the matching replacement \code{canonical-conditions.csv}.
+Supply the full Git SHA defining the corrected conditions as
+\code{source_commit}. A Stanley2017 correction also requires the recomputed
+measure tables. The catalog records the condition corrections.
 }
 \keyword{internal}

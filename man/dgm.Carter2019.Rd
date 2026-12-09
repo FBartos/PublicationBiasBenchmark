@@ -14,8 +14,9 @@
 \item{effect_heterogeneity}{Mean effect heterogeneity}
 \item{bias}{Degree of publication bias with one of following levels:
 \code{"none"}, \code{"medium"}, \code{"high"}.}
-\item{QRP}{Degree of questionable research practices with one of following
-levels: \code{"none"}, \code{"medium"}, \code{"high"}.}
+\item{QRP}{Degree of questionable research practices. The preset conditions
+use \code{"none"}, \code{"medium"}, and \code{"high"}. Manually supplied
+settings can also use \code{"low"}.}
 \item{n_studies}{Number of effect size estimates}
 }}
 }
@@ -65,6 +66,10 @@ the selection algorithm. Second, the simulation includes four types of
 questionable research practices (QRPs): (a) optional removal of outliers,
 (b) optional selection between two dependent variables, (c) optional use of
 moderators, and (d) optional stopping.
+
+The preset condition IDs retain the settings used to generate the archived
+data. Releases 2026.1 and 2026.2 swapped the labels for \code{bias} and
+\code{QRP}. Manually supplied settings now take effect as named.
 }
 \references{
 \insertAllCited{}

@@ -6,7 +6,10 @@
 #' Implements the weighted and iterated least squares (WILS) method for publication
 #' bias correction in meta-analysis. The method is based on the idea of using excess statistical
 #' significance (ESS) to identify how many underpowered studies should be removed to
-#' reduce publication selection bias. See
+#' reduce publication selection bias. The effect is the WLS estimate of the
+#' retained studies; its confidence interval and p-value use the t distribution
+#' with the residual degrees of freedom of that regression (the number of
+#' retained studies minus 1). See
 #' \insertCite{stanley2024harnessing;textual}{PublicationBiasBenchmark} for details.
 #'
 #' @param method_name Method name (automatically passed)
@@ -24,6 +27,9 @@
 #'   \item{\code{"example"}}{The example version consistently uses residuals from the
 #'        t ~ Precision regression to identify studies to remove across all iterations.}
 #' }
+#' When trimming leaves a single study, the final regression has no residual
+#' degrees of freedom and the fit fails with an error (recorded as not converged
+#' by [run_method()]) in both settings.
 #'
 #' @references
 #'  \insertAllCited{}
@@ -55,6 +61,11 @@ method.WILS <- function(method_name, data, settings = NULL) {
   final_model <- fit[["final_model"]]
   final_data  <- fit[["data_trimmed"]]
 
+  # Trimming can leave a single study: the final regression then has no
+  # residual degree of freedom for the standard error, interval and test
+  if (stats::df.residual(final_model) < 1)
+    stop("WILS trimmed the data to a single study, leaving no residual degrees of freedom for the final regression", call. = FALSE)
+
   # Extract results
   coefficients    <- stats::coef(final_model)
   se_coefficients <- summary(final_model)$coefficients[, "Std. Error"]
@@ -65,9 +76,11 @@ method.WILS <- function(method_name, data, settings = NULL) {
   estimate_se <- se_coefficients[1]
   estimate_p  <- p_values[1]
 
-  # Calculate confidence interval
-  estimate_lci <- estimate - 1.96 * estimate_se
-  estimate_uci <- estimate + 1.96 * estimate_se
+  # Calculate confidence interval with the t quantile of the final model's
+  # residual df, matching the t-test p-value
+  t_crit       <- stats::qt(0.975, df = stats::df.residual(final_model))
+  estimate_lci <- estimate - t_crit * estimate_se
+  estimate_uci <- estimate + t_crit * estimate_se
 
   n_removed <- nrow(data) - nrow(final_data)
 

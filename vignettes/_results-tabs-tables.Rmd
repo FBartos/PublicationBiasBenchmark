@@ -15,6 +15,8 @@ if (!exists("dgm_names")) {
 
 Method performance measures are aggregated across all simulated conditions to provide an overall impression of method performance. However, keep in mind that a method with a high overall ranking is not necessarily the "best" method for a particular application. To select a suitable method for your application, consider also non-aggregated performance measures in conditions most relevant to your application.
 
+Values are averaged over the conditions in which a method could be scored. A method is left out of the ranking of a measure that does not apply to it (shown as NA; for example, p-curve provides no confidence interval or test). Condition-wise ranks place a method without a score in a condition last among the scored methods.
+
 #### RMSE
 
 ```{r echo=FALSE} 
@@ -35,7 +37,7 @@ create_ranking_table(this_rankings_conditional, this_rankings_replacement,
 ```
 
 Bias is the average difference between the meta-analytic estimate and the true effect across simulation runs. Ideally, this value should be close to 0.
-`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the average bias is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of bias values on the corresponding outcome scale."`
+`r if (!common_scale) "Methods are compared using condition-wise ranks of the absolute bias. Direct comparison using the average bias is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of bias values on the corresponding outcome scale." else "The table shows the absolute bias averaged across conditions, so positive and negative biases in different conditions do not cancel out. A lower value indicates a better method."`
 
 #### Empirical SE
 
@@ -57,7 +59,7 @@ create_ranking_table(this_rankings_conditional, this_rankings_replacement,
 ```
 
 The interval score measures the accuracy of a confidence interval by combining its width and coverage. It penalizes intervals that are too wide or that fail to include the true value. A lower interval score indicates a better method.
-`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the average Interval Score is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of empirical standard error values on the corresponding outcome scale."`
+`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the average interval score is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of interval score values on the corresponding outcome scale."`
 
 #### 95% CI Coverage
 

@@ -20,7 +20,9 @@ Data frame with PEESE results
 Implements the Precision-Effect Estimate with Standard Errors method for
 publication bias correction. PEESE regresses effect sizes against standard
 errors^2 to correct for publication bias. The intercept represents the
-bias-corrected effect size estimate. See
+bias-corrected effect size estimate. Its confidence interval and p-value use
+the t distribution with the residual degrees of freedom of the regression
+(k - 2). See
 \insertCite{stanley2014meta;textual}{PublicationBiasBenchmark} for details.
 }
 \examples{
