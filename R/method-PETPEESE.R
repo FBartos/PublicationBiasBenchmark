@@ -65,6 +65,9 @@ method.PETPEESE <- function(method_name, data, settings) {
   PET_estimate <- stats::coef(pet_model)[["(Intercept)"]]
   PET_pval     <- summary(pet_model)$coefficients["(Intercept)", "Pr(>|t|)"]
 
+  if (is.na(PET_pval))
+    stop("The PET test of the effect is not defined", call. = FALSE)
+
   # Directional rule: PEESE only for a positive PET effect significant at
   # conditional_alpha; a significantly negative PET effect keeps PET
   if (PET_pval <= settings[["conditional_alpha"]] && PET_estimate > 0) {

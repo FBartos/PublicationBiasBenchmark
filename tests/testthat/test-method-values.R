@@ -111,6 +111,10 @@ test_that("PET-PEESE switches to PEESE only for a significantly positive PET eff
   result      <- run_method("PETPEESE", mirrored)
   expect_equal(result$selected_method, "PEESE")
   expect_equal(result$estimate, stats::coef(peese_model)[[1]])
+
+  # an undefined PET test is a failure, whatever the sign of the PET effect
+  result <- run_method("PETPEESE", data.frame(yi = rep(0, 5), sei = c(0.1, 0.2, 0.3, 0.4, 0.5)))
+  expect_false(result$convergence)
 })
 
 test_that("WILS fails when trimming leaves a single study", {
