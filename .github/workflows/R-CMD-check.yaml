@@ -47,6 +47,7 @@ jobs:
           extra-packages: |
             BayesTools=url::https://cran.r-project.org/src/contrib/Archive/BayesTools/BayesTools_0.2.23.tar.gz
             rjags=url::https://cran.r-project.org/src/contrib/Archive/rjags/rjags_4-18.tar.gz
+            runjags=url::https://cran.r-project.org/src/contrib/Archive/runjags/runjags_2.2.2-5.tar.gz
             RoBMA=url::https://cran.r-project.org/src/contrib/Archive/RoBMA/RoBMA_3.6.1.tar.gz
             any::rcmdcheck
           dependencies: '"all"'
