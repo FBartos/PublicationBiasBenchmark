@@ -102,7 +102,7 @@ make_table_summary <- function(results, common_scale = TRUE) {
            "Method"         = unique(method),
            "Setting"        = unique(method_setting),
            "Convergence"    = mean(convergence),
-           "Bias"           = if (common_scale) mean(bias,         na.rm = TRUE) else mean(bias_rank,         na.rm = TRUE),
+           "Bias"           = if (common_scale) mean(abs(bias),    na.rm = TRUE) else mean(bias_rank,         na.rm = TRUE),
            "Emp_se"         = if (common_scale) mean(empirical_se, na.rm = TRUE) else mean(empirical_se_rank, na.rm = TRUE),
            "RMSE"           = if (common_scale) mean(rmse,         na.rm = TRUE) else mean(rmse_rank,         na.rm = TRUE),
            "Coverage"       = mean(coverage, na.rm = TRUE),
@@ -122,7 +122,8 @@ make_rank_summary  <- function(table_summary, applicable) {
   rank_summary <- table_summary
   applies      <- applicable[format_method_label(table_summary$Method, table_summary$Setting), , drop = FALSE]
 
-  # lower is better
+  # lower is better (Bias is the mean absolute bias or the mean rank of the absolute bias)
+  rank_summary$Bias           <- rank_methods(table_summary$Bias,           applies[, "bias"])
   rank_summary$Emp_se         <- rank_methods(table_summary$Emp_se,         applies[, "empirical_se"])
   rank_summary$RMSE           <- rank_methods(table_summary$RMSE,           applies[, "rmse"])
   rank_summary$Error          <- rank_methods(table_summary$Error,          applies[, "power"])
@@ -135,9 +136,6 @@ make_rank_summary  <- function(table_summary, applicable) {
   rank_summary$Coverage       <- rank_methods(-table_summary$Coverage,      applies[, "coverage"])
   rank_summary$Power          <- rank_methods(-table_summary$Power,         applies[, "power"])
   rank_summary$pos_LR         <- rank_methods(-table_summary$pos_LR,        applies[, "positive_likelihood_ratio"])
-
-  # closer to 0 is better
-  rank_summary$Bias           <- rank_methods(abs(table_summary$Bias),      applies[, "bias"])
 
   return(rank_summary)
 }
