@@ -5,8 +5,8 @@
 #'
 #' @description
 #' Implements the Precision-Effect Test and Precision-Effect Estimate with
-#' Standard Errors (PET-PEESE) regresses effect sizes against standard errors^2 to
-#' correct for publication bias. The intercept represents the bias-corrected
+#' Standard Errors (PET-PEESE) regresses effect sizes against standard errors (PET) or
+#' standard errors^2 (PEESE) to correct for publication bias. The intercept represents the bias-corrected
 #' effect size estimate. Its confidence interval and p-value use the t
 #' distribution with the residual degrees of freedom of the selected regression
 #' (k - 2). See
