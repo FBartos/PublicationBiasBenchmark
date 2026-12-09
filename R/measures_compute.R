@@ -66,6 +66,12 @@
 #' count the test decisions of the converged fits in both the alternative and its
 #' matched null condition.
 #'
+#' With \code{method_replacements}, a repetition is replaced when its fit did not
+#' converge or lacks a value the measure needs: the estimate, both interval bounds
+#' for coverage, mean CI width and interval score, or the test decision for power
+#' and the likelihood ratios (also in the matched null condition). Without
+#' replacements, such fits are omitted.
+#'
 #' @return TRUE upon successfully computation of the results file
 #'
 #' @export
@@ -314,9 +320,10 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
         # select the null condition results
         method_condition_results_null <- method_results[method_results$condition_id == this_null_condition_id,,drop = FALSE]
 
-        # Replace results in case of missingness
+        # Replace the fits that cannot be scored (not converged or missing a value the measure needs)
         method_name <- paste0(this_method, "-", this_method_setting)
-        if (!all(method_condition_results_null[[convergence_col]]) && !is.null(method_replacements)) {
+        if (!is.null(method_replacements) &&
+            !all(.scorable_fits(method_condition_results_null, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col))) {
           method_condition_results_null <- method_condition_results_replacement(
             method_condition_results    = method_condition_results_null,
             method_name                 = method_name,
@@ -336,10 +343,11 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
         method_condition_results_null <- .converged_fits(method_condition_results_null, convergence_col)
       }
 
-      # Replace results in case of missingness
+      # Replace the fits that cannot be scored (not converged or missing a value the measure needs)
       replaced    <- FALSE
       method_name <- paste0(this_method, "-", this_method_setting)
-      if (!all(method_condition_results[[convergence_col]]) && !is.null(method_replacements)) {
+      if (!is.null(method_replacements) &&
+          !all(.scorable_fits(method_condition_results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col))) {
         method_condition_results <- method_condition_results_replacement(
           method_condition_results    = method_condition_results,
           method_name                 = method_name,
@@ -530,18 +538,8 @@ method_condition_results_replacement <- function(method_condition_results, metho
   if (is.null(method_replacements[[method_name]]))
     stop(paste0("No method replacements specified for method-method_setting combination ", method_name))
 
-  # Subset converged results
-  method_condition_results <- method_condition_results[method_condition_results[[convergence_col]],,drop = FALSE]
-
-  # Remove results with missing critical columns (i.e., NAs despite convergence)
-  if (measure_name %in% c("convergence", "bias", "relative_bias", "mse", "rmse", "empirical_variance", "empirical_se")) {
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[[estimate_col]]),,drop = FALSE]
-  } else if (measure_name %in% c("coverage", "mean_ci_width", "interval_score")) {
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[[ci_lower_col]]),,drop = FALSE]
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[[ci_upper_col]]),,drop = FALSE]
-  } else if (measure_name %in% c("power", "positive_likelihood_ratio", "negative_likelihood_ratio")) {
-    method_condition_results <- method_condition_results[!is.na(method_condition_results[["h0_rejected"]]),,drop = FALSE]
-  }
+  # Keep the fits that can be scored; the other repetitions are replaced
+  method_condition_results <- method_condition_results[.scorable_fits(method_condition_results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col),,drop = FALSE]
 
   # Find missing repetitions
   repetitions_all     <- 1:n_repetitions
@@ -567,15 +565,8 @@ method_condition_results_replacement <- function(method_condition_results, metho
     temp_replacement <- temp_replacement[temp_replacement$condition_id == condition & temp_replacement[[convergence_col]],,drop=FALSE]
     temp_replacement <- temp_replacement[temp_replacement[["repetition_id"]] %in% repetitions_missing,,drop=FALSE]
 
-    # Remove results with missing critical columns (i.e., NAs despite convergence)
-    if (measure_name %in% c("convergence", "bias", "relative_bias", "mse", "rmse", "empirical_variance", "empirical_se")) {
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[[estimate_col]]),,drop = FALSE]
-    } else if (measure_name %in% c("coverage", "mean_ci_width", "interval_score")) {
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[[ci_lower_col]]),,drop = FALSE]
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[[ci_upper_col]]),,drop = FALSE]
-    } else if (measure_name %in% c("power", "positive_likelihood_ratio", "negative_likelihood_ratio")) {
-      temp_replacement <- temp_replacement[!is.na(temp_replacement[["h0_rejected"]]),,drop = FALSE]
-    }
+    # Use only replacement fits that can be scored
+    temp_replacement <- temp_replacement[.scorable_fits(temp_replacement, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col),,drop = FALSE]
 
     # Store information about replacement
     replaced <- paste0(replaced, paste0(paste0(replacement_key,"=",nrow(temp_replacement))), sep = ";")
@@ -589,6 +580,24 @@ method_condition_results_replacement <- function(method_condition_results, metho
   attr(method_condition_results, "replaced") <- replaced
 
   return(method_condition_results)
+}
+
+# Fits that can be scored for a measure: converged and not missing the value the measure
+# needs (the estimate, also for convergence; both interval bounds for the interval measures;
+# the test decision for power and the likelihood ratios). Replacement runs when any fit of a
+# condition cannot be scored and fills exactly those repetitions.
+.scorable_fits <- function(results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col) {
+  needed <- if (measure_name %in% c("convergence", "bias", "relative_bias", "mse", "rmse", "empirical_variance", "empirical_se")) {
+    estimate_col
+  } else if (measure_name %in% c("coverage", "mean_ci_width", "interval_score")) {
+    c(ci_lower_col, ci_upper_col)
+  } else if (measure_name %in% c("power", "positive_likelihood_ratio", "negative_likelihood_ratio")) {
+    "h0_rejected"
+  }
+  scorable <- results[[convergence_col]]
+  for (col in needed)
+    scorable <- scorable & !is.na(results[[col]])
+  return(scorable)
 }
 
 # Keep the converged fits; every measure except convergence is scored on these only

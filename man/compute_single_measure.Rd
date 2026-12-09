@@ -123,4 +123,10 @@ the current simulation interface scale. Likelihood-ratio matching uses zero
 in the selected true-effect column to identify the null. The likelihood ratios
 count the test decisions of the converged fits in both the alternative and its
 matched null condition.
+
+With \code{method_replacements}, a repetition is replaced when its fit did not
+converge or lacks a value the measure needs: the estimate, both interval bounds
+for coverage, mean CI width and interval score, or the test decision for power
+and the likelihood ratios (also in the matched null condition). Without
+replacements, such fits are omitted.
 }
