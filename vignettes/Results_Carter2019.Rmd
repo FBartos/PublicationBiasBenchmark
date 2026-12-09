@@ -38,8 +38,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -85,8 +85,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -132,8 +132,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -179,8 +179,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -226,8 +226,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -273,8 +273,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -320,8 +320,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -367,8 +367,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```
@@ -414,8 +414,8 @@ this_tables_conditional <- make_table_summary(subset_conditional, common_scale =
 this_tables_replacement <- make_table_summary(subset_replacement, common_scale = TRUE)
 
 # add ranks
-this_rankings_conditional <- make_rank_summary(this_tables_conditional)
-this_rankings_replacement <- make_rank_summary(this_tables_replacement)
+this_rankings_conditional <- make_rank_summary(this_tables_conditional, applicable_conditional)
+this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicable_replacement)
 ```
 ```{r, child = child_path("_results-tabs-tables.Rmd")}
 ```

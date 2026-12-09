@@ -76,6 +76,8 @@ create_ranking_table <- function(rankings_conditional, rankings_replacement,
                                              rankings_replacement$Setting)[order_replacement],
     Value_Replacement  = tables_replacement[[measure]][order_replacement]
   )
+  # show methods without a value (mean of no scores is NaN) as missing
+  table_data[is.na(table_data)] <- NA
 
   # Create table with kableExtra
   kbl_table <- kableExtra::kbl(
@@ -115,26 +117,63 @@ make_table_summary <- function(results, common_scale = TRUE) {
 
   return(table_summary)
 }
-make_rank_summary  <- function(table_summary) {
+make_rank_summary  <- function(table_summary, applicable) {
 
   rank_summary <- table_summary
+  applies      <- applicable[format_method_label(table_summary$Method, table_summary$Setting), , drop = FALSE]
 
   # lower is better
-  for (measure in c("Emp_se", "RMSE", "Error", "CI_width", "neg_LR", "interval_score")) {
-    rank_summary[[measure]]  <- rank(table_summary[[measure]], ties.method = "min", na.last = TRUE)
-  }
+  rank_summary$Emp_se         <- rank_methods(table_summary$Emp_se,         applies[, "empirical_se"])
+  rank_summary$RMSE           <- rank_methods(table_summary$RMSE,           applies[, "rmse"])
+  rank_summary$Error          <- rank_methods(table_summary$Error,          applies[, "power"])
+  rank_summary$CI_width       <- rank_methods(table_summary$CI_width,       applies[, "mean_ci_width"])
+  rank_summary$neg_LR         <- rank_methods(table_summary$neg_LR,         applies[, "negative_likelihood_ratio"])
+  rank_summary$interval_score <- rank_methods(table_summary$interval_score, applies[, "interval_score"])
 
   # higher is better
-  for (measure in c("Convergence", "Coverage", "Power", "pos_LR")) {
-    rank_summary[[measure]]  <- rank(-table_summary[[measure]], ties.method = "min", na.last = TRUE)
-  }
+  rank_summary$Convergence    <- rank_methods(-table_summary$Convergence,   applies[, "convergence"])
+  rank_summary$Coverage       <- rank_methods(-table_summary$Coverage,      applies[, "coverage"])
+  rank_summary$Power          <- rank_methods(-table_summary$Power,         applies[, "power"])
+  rank_summary$pos_LR         <- rank_methods(-table_summary$pos_LR,        applies[, "positive_likelihood_ratio"])
 
   # closer to 0 is better
-  for (measure in c("Bias")) {
-    rank_summary[[measure]]  <- rank(abs(table_summary[[measure]]), ties.method = "min", na.last = TRUE)
-  }
+  rank_summary$Bias           <- rank_methods(abs(table_summary$Bias),      applies[, "bias"])
 
   return(rank_summary)
+}
+
+### Rankings ----
+# A measure applies to a method when the method has a score for it in at least
+# one condition (p-curve, for example, has no confidence interval or test).
+# Returns a logical matrix with one row per method label and one column per measure.
+measure_applicability <- function(results) {
+  measures <- c("convergence", "bias", "empirical_se", "rmse", "coverage", "mean_ci_width",
+                "interval_score", "power", "positive_likelihood_ratio", "negative_likelihood_ratio")
+  sapply(measures, function(measure) tapply(!is.na(results[[measure]]), results$label, any))
+}
+
+# Rank methods on a score where lower is better (callers negate or transform the
+# score, so the direction stays visible where they rank). Methods without a score:
+#  (a) the measure does not apply to the method: rank NA, left out of the ranking;
+#  (b) the measure applies but none of the method's fits could be scored here
+#      (e.g., it failed to converge): ranked last among the methods with a score.
+rank_methods <- function(score, applies) {
+  ranks <- rank(score, ties.method = "min", na.last = "keep")
+  ranks[is.na(score) & applies] <- sum(!is.na(score)) + 1
+  ranks[!applies] <- NA
+  return(ranks)
+}
+
+# Rank methods within each condition of each DGM (see rank_methods); `applies`
+# is one column of measure_applicability(), named by method label
+rank_by_condition <- function(results, score, applies) {
+  ranks     <- rep(NA_real_, nrow(results))
+  condition <- paste0(results$dgm_name, "-", results$condition_id)
+  for (this_condition in unique(condition)) {
+    in_condition        <- condition == this_condition
+    ranks[in_condition] <- rank_methods(score[in_condition], applies[results$label[in_condition]])
+  }
+  return(ranks)
 }
 
 ### Plots ----
@@ -158,7 +197,7 @@ create_raincloud_plot <- function(data, y_var, y_label, ylim_range = NULL, refer
     tab <- table(data$label, data[,y_var])
     rank_props <- as.data.frame(prop.table(tab, margin = 1) * 100)
     colnames(rank_props) <- c("label", y_var, "percentage")
-    rank_props <- rank_props[rank_props$percentage > 0,] # remove empty ranks
+    rank_props <- rank_props[!is.na(rank_props$percentage) & rank_props$percentage > 0,] # remove empty ranks and methods without ranks
     rank_props[,y_var] <- as.numeric(as.character(rank_props[,y_var]))
     p <- ggplot(data, aes(x = label, y = .data[[y_var]], fill = label, color = label)) +
       geom_point(data = rank_props, aes(size = percentage)) +
