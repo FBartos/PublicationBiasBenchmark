@@ -62,7 +62,9 @@
 #' True effects are used as supplied and must be on the scale of the estimates.
 #' For archived fits, \code{benchmark_conditions()} supplies the conditions on
 #' the current simulation interface scale. Likelihood-ratio matching uses zero
-#' in the selected true-effect column to identify the null.
+#' in the selected true-effect column to identify the null. The likelihood ratios
+#' count the test decisions of the converged fits in both the alternative and its
+#' matched null condition.
 #'
 #' @return TRUE upon successfully computation of the results file
 #'
@@ -330,6 +332,8 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
           )
         }
 
+        # Score the null condition on its converged fits, as the alternative condition below
+        method_condition_results_null <- .converged_fits(method_condition_results_null, convergence_col)
       }
 
       # Replace results in case of missingness
@@ -365,7 +369,7 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
 
       # Filter for converged results if we're not computing convergence measure
       if (measure_name != "convergence") {
-        method_condition_results <- method_condition_results[method_condition_results[[convergence_col]],,drop = FALSE]
+        method_condition_results <- .converged_fits(method_condition_results, convergence_col)
 
         # If no converged results remain, create NA result
         if (nrow(method_condition_results) == 0) {
@@ -585,6 +589,11 @@ method_condition_results_replacement <- function(method_condition_results, metho
   attr(method_condition_results, "replaced") <- replaced
 
   return(method_condition_results)
+}
+
+# Keep the converged fits; every measure except convergence is scored on these only
+.converged_fits <- function(results, convergence_col) {
+  results[results[[convergence_col]],,drop = FALSE]
 }
 
 # Convert confidence intervals into 0/1 p-values for testing H0: effect = 0

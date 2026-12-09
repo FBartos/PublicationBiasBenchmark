@@ -120,5 +120,7 @@ function.
 True effects are used as supplied and must be on the scale of the estimates.
 For archived fits, \code{benchmark_conditions()} supplies the conditions on
 the current simulation interface scale. Likelihood-ratio matching uses zero
-in the selected true-effect column to identify the null.
+in the selected true-effect column to identify the null. The likelihood ratios
+count the test decisions of the converged fits in both the alternative and its
+matched null condition.
 }
