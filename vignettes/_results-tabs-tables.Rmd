@@ -57,7 +57,7 @@ create_ranking_table(this_rankings_conditional, this_rankings_replacement,
 ```
 
 The interval score measures the accuracy of a confidence interval by combining its width and coverage. It penalizes intervals that are too wide or that fail to include the true value. A lower interval score indicates a better method.
-`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the average Interval Score is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of empirical standard error values on the corresponding outcome scale."`
+`r if (!common_scale) "Methods are compared using condition-wise ranks. Direct comparison using the average interval score is not possible because the data-generating mechanisms differ in the outcome scale. See the DGM-specific results (or subresults) to see the distribution of interval score values on the corresponding outcome scale."`
 
 #### 95% CI Coverage
 

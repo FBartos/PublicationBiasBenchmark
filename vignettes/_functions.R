@@ -49,7 +49,7 @@ create_ranking_table <- function(rankings_conditional, rankings_replacement,
 
   # Determine value column label based on measure type and common_scale
   # Measures that depend on common_scale
-  if (measure %in% c("RMSE", "Bias", "Emp_se", "CI_width")) {
+  if (measure %in% c("RMSE", "Bias", "Emp_se", "CI_width", "interval_score")) {
     value_label <- if (common_scale) "Value" else "Mean Rank"
   }
   # Log-transformed measures
