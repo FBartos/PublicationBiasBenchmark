@@ -53,6 +53,7 @@ with the "method-method_setting" combination (e.g., "RMA-default") and contain a
 }
 If multiple elements are specified within the vectors, these replacements are applied consecutively
 in case the previous replacements also failed to converge.
+A method without an entry is scored without replacement.
 Defaults to \code{NULL}, i.e., omitting repetitions without converged results on method-by-method basis.}
 
 \item{n_repetitions}{Number of repetitions in each condition. Used to verify that the results contain all

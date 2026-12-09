@@ -42,6 +42,7 @@
 #' }
 #' If multiple elements are specified within the vectors, these replacements are applied consecutively
 #' in case the previous replacements also failed to converge.
+#' A method without an entry is scored without replacement.
 #' Defaults to \code{NULL}, i.e., omitting repetitions without converged results on method-by-method basis.
 #' @param n_repetitions Number of repetitions in each condition. Used to verify that the results contain all
 #' repetitions (an error is thrown if any repetition is missing) and for method replacement. Defaults to \code{1000}.
@@ -320,9 +321,10 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
         # select the null condition results
         method_condition_results_null <- method_results[method_results$condition_id == this_null_condition_id,,drop = FALSE]
 
-        # Replace the fits that cannot be scored (not converged or missing a value the measure needs)
+        # Replace the fits that cannot be scored (not converged or missing a value the measure needs);
+        # a method without a replacement sequence keeps dropping them
         method_name <- paste0(this_method, "-", this_method_setting)
-        if (!is.null(method_replacements) &&
+        if (!is.null(method_replacements[[method_name]]) &&
             !all(.scorable_fits(method_condition_results_null, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col))) {
           method_condition_results_null <- method_condition_results_replacement(
             method_condition_results    = method_condition_results_null,
@@ -343,10 +345,11 @@ compute_single_measure <- function(dgm_name, measure_name, method, method_settin
         method_condition_results_null <- .converged_fits(method_condition_results_null, convergence_col)
       }
 
-      # Replace the fits that cannot be scored (not converged or missing a value the measure needs)
+      # Replace the fits that cannot be scored (not converged or missing a value the measure needs);
+      # a method without a replacement sequence keeps dropping them
       replaced    <- FALSE
       method_name <- paste0(this_method, "-", this_method_setting)
-      if (!is.null(method_replacements) &&
+      if (!is.null(method_replacements[[method_name]]) &&
           !all(.scorable_fits(method_condition_results, measure_name, convergence_col, estimate_col, ci_lower_col, ci_upper_col))) {
         method_condition_results <- method_condition_results_replacement(
           method_condition_results    = method_condition_results,

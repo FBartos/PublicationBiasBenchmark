@@ -12,13 +12,13 @@ scoring_test_conditions <- data.frame(condition_id = 1:2, mean_effect = c(0, 0.5
 
 # Score one measure of method A from the synthetic fits in a temporary resources directory
 # (B replaces A when replacement is requested) and return the row of condition 2.
-scoring_test_score <- function(measure_name, fits, n_repetitions, replacement = FALSE) {
+scoring_test_score <- function(measure_name, fits, n_repetitions, replacement = FALSE,
+                               replacements = if (replacement) list("A-default" = list(method = "B", method_setting = "default"))) {
   root <- withr::local_tempdir()
   local_mocked_bindings(
     .get_path = function() root,
     retrieve_dgm_results = function(dgm_name, method, method_setting, ...) fits[[method]]
   )
-  replacements <- if (replacement) list("A-default" = list(method = "B", method_setting = "default"))
   compute_single_measure("no_bias", measure_name, "A", "default", conditions = scoring_test_conditions,
                          measure_fun = measure(measure_name), measure_mcse_fun = measure_mcse(measure_name),
                          method_replacements = replacements, n_repetitions = n_repetitions)
@@ -89,4 +89,12 @@ test_that("replacement fills converged fits that lack the value a measure needs"
   power <- scoring_test_score("power", fits, n_repetitions = 4)
   expect_equal(power$power, 1)
   expect_equal(power$n_valid, 3)
+
+  # A method without a replacement sequence is scored without replacement
+  for (replacements in list(list("A-default" = NULL), list("B-default" = list(method = "A", method_setting = "default")))) {
+    bias <- scoring_test_score("bias", fits, n_repetitions = 4, replacement = TRUE, replacements = replacements)
+    expect_equal(bias$n_valid, 3)
+    positive <- scoring_test_score("positive_likelihood_ratio", fits, n_repetitions = 4, replacement = TRUE, replacements = replacements)
+    expect_equal(positive$n_valid, 6)
+  }
 })
