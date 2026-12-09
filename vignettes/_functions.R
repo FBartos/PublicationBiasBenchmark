@@ -290,6 +290,8 @@ generic_overview_text   <- function(dgm_names, results) {
     dgm_names <- paste0(paste0(dgm_names[-length(dgm_names)], collapse = ", "), ", and ", dgm_names[length(dgm_names)], " data-generating mechanisms")
   }
 
+  if (nrow(results) == 0)
+    stop("The subset contains no conditions; check the values used to select it.")
   n_conditions <- length(unique(paste0(results$dgm_name, "-", results$condition_id)))
 
   text <- sprintf(

@@ -64,7 +64,7 @@ this_rankings_replacement <- make_rank_summary(this_tables_replacement, applicab
 ```
 
 
-## Subset: Log Odd Ratio Effect Sizes
+## Subset: Log Odds Ratio Effect Sizes
 
 `r paste0(generic_overview_text(dgm_names, results_conditional[results_conditional$condition_id %in% conditions$condition_id[conditions$environment == "logOR"],])) `
 
