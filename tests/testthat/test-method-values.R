@@ -77,6 +77,12 @@ test_that("weighted-regression methods report t-based confidence intervals", {
                  stats::lm(yi ~ 1, data = data[high_powered, ], weights = w),
                  "WAAPWLS")
 
+  # WAAP fallback: no adequately powered study, so the WLS regression of all studies
+  mirrored        <- transform(data, yi = -yi)
+  result_fallback <- run_method("WAAPWLS", mirrored)
+  expect_equal(result_fallback$selected_method, "WLS")
+  expect_confint(result_fallback, stats::lm(yi ~ 1, data = mirrored, weights = w), "WAAPWLS fallback")
+
   # WILS: the WLS regression of the retained studies
   for (setting in c("default", "example")) {
     result_wils <- run_method("WILS", data, setting)
@@ -104,6 +110,7 @@ test_that("PET-PEESE switches to PEESE only for a significantly positive PET eff
   expect_equal(result$selected_method, "PET")
   expect_equal(result$estimate, pet_test[["Estimate"]])
   expect_equal(result$p_value,  pet_test[["Pr(>|t|)"]])
+  expect_equal(c(result$ci_lower, result$ci_upper), unname(stats::confint(pet_model)["(Intercept)", ]))
 
   # mirrored data: PET intercept significantly positive, so PEESE is reported
   mirrored    <- transform(data, yi = -yi)
