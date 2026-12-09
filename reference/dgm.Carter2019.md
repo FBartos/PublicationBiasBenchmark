@@ -46,8 +46,9 @@ dgm(dgm_name, settings)
 
   QRP
 
-  :   Degree of questionable research practices with one of following
-      levels: `"none"`, `"medium"`, `"high"`.
+  :   Degree of questionable research practices. The preset conditions
+      use `"none"`, `"medium"`, and `"high"`. Manually supplied settings
+      can also use `"low"`.
 
   n_studies
 
@@ -96,6 +97,10 @@ simulation includes four types of questionable research practices
 (QRPs): (a) optional removal of outliers, (b) optional selection between
 two dependent variables, (c) optional use of moderators, and (d)
 optional stopping.
+
+The preset condition IDs retain the settings used to generate the
+archived data. Releases 2026.1 and 2026.2 swapped the labels for `bias`
+and `QRP`. Manually supplied settings now take effect as named.
 
 ## References
 

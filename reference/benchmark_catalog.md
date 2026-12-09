@@ -52,5 +52,15 @@ list_benchmark_resources(
 
 list_benchmark_releases returns a data frame. benchmark_catalog returns
 a validated list; list_benchmark_resources returns a data frame of file
-references. benchmark_conditions returns the release's frozen condition
-data frame.
+references. benchmark_conditions returns the release's conditions on the
+scale used by the current simulation interface.
+
+## Details
+
+The Carter2019 condition tables in releases 2026.1 and 2026.2 have the
+original swapped `bias` and `QRP` labels. `benchmark_conditions()` warns
+when it returns this table. For the legacy Stanley2017 table, it returns
+the binary `mean_effect` on the log-odds-ratio scale and heterogeneity
+in log odds ratio units at the 10% control risk. The raw settings remain
+in `benchmark_catalog(release)$conditions`. The published measures are
+preserved as part of the original release.

@@ -14,6 +14,23 @@ or an error is corrected, a new release is published and the older ones
 remain available. Any analysis based on a given release can therefore be
 reproduced exactly.
 
+The Carter2019 condition labels in releases 2026.1 and 2026.2
+interchange publication selection (`bias`) and questionable research
+practices (`QRP`).
+[`benchmark_conditions()`](https://fbartos.github.io/PublicationBiasBenchmark/reference/benchmark_catalog.md)
+warns when it returns these labels. Release 2026.3 corrects the labels;
+it retains each condition ID and the associated datasets.
+
+The binary Stanley2017 condition tables in those releases stored
+`mean_effect` as a risk difference and `effect_heterogeneity` as a
+probability-scale standard deviation.
+[`benchmark_conditions()`](https://fbartos.github.io/PublicationBiasBenchmark/reference/benchmark_catalog.md)
+presents the corresponding nominal log odds ratios and reference
+heterogeneity at the 10% control risk. The original settings remain in
+`benchmark_catalog(release)$conditions`. The measures archived in those
+releases retain the original scoring. Release 2026.3 stores the log odds
+ratio settings and measures scored against them.
+
 ## Which Release Am I Using?
 
 Each version of the package uses a default release, usually the latest
@@ -63,6 +80,7 @@ Cite the DOI of the release you used, together with the package
 
 | Release | Changes |
 |----|----|
+| [2026.3](https://doi.org/10.5281/zenodo.25010084) | Corrects the Carter2019 condition labels and the Stanley2017 log odds ratio settings. Replaces the fits of original p-uniform, AK, WLS, PET, PEESE, PET-PEESE, WAAP-WLS, and WILS with corrected p-values, confidence intervals, PET-PEESE choices, and WILS failures (see the package NEWS for version 0.5.0), and recomputes all performance measures. Datasets and the fits of the other methods are identical to 2026.2. |
 | [2026.2](https://doi.org/10.5281/zenodo.23121978) | Corrects 11 replacement-measure tables (AK, MAN, MMPH, and RTMA) that contained missing values because of a bug in combining results. All other files are identical to 2026.1. |
 | [2026.1](https://doi.org/10.5281/zenodo.23070787) | The original benchmark, moved from OSF to Zenodo. |
 

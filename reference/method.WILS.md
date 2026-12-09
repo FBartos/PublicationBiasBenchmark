@@ -4,7 +4,10 @@ Implements the weighted and iterated least squares (WILS) method for
 publication bias correction in meta-analysis. The method is based on the
 idea of using excess statistical significance (ESS) to identify how many
 underpowered studies should be removed to reduce publication selection
-bias. See Stanley and Doucouliagos (2024) for details.
+bias. The effect is the WLS estimate of the retained studies; its
+confidence interval and p-value use the t distribution with the residual
+degrees of freedom of that regression (the number of retained studies
+minus 1). See Stanley and Doucouliagos (2024) for details.
 
 ## Usage
 
@@ -47,6 +50,12 @@ Doucouliagos (2024). The following settings are implemented
   The example version consistently uses residuals from the t ~ Precision
   regression to identify studies to remove across all iterations.
 
+When trimming leaves a single study, the final regression has no
+residual degrees of freedom and the fit fails with an error (recorded as
+not converged by
+[`run_method()`](https://fbartos.github.io/PublicationBiasBenchmark/reference/run_method.md))
+in both settings.
+
 ## References
 
 Stanley TD, Doucouliagos H (2024). “Harnessing the power of excess
@@ -70,8 +79,8 @@ data <- data.frame(
 # Apply WILS method
 result <- run_method("WILS", data)
 print(result)
-#>             method  estimate standard_error   ci_lower  ci_upper   p_value BF
-#> (Intercept)   WILS 0.1662069     0.07448276 0.02022069 0.3121931 0.2682079 NA
+#>             method  estimate standard_error   ci_lower ci_upper   p_value BF
+#> (Intercept)   WILS 0.1662069     0.07448276 -0.7801863   1.1126 0.2682079 NA
 #>             convergence note n_removed method_setting
 #> (Intercept)        TRUE   NA         3        default
 ```

@@ -39,11 +39,19 @@ The following settings are implemented
 
 - `"default"`:
 
-  Default p-uniform analysis settings.
+  Original p-uniform (`method = "P"`, significant studies on the right
+  side). `p_value` is twice the one-tailed p-value of a positive effect
+  reported by
+  [`puniform::puniform()`](https://rdrr.io/pkg/puniform/man/puniform.html)
+  (`pval.0`), capped at 1, so it is comparable with the two-sided
+  p-values of the other methods; evidence of a negative effect gives 1.
 
 - `"star"`:
 
-  P-uniform star version of the method.
+  P-uniform\* (`method = "ML"`, significant studies on the right side).
+  `p_value` is the likelihood-ratio test of no effect reported by
+  [`puniform::puni_star()`](https://rdrr.io/pkg/puniform/man/puni_star.html)
+  (`pval.0`), which is two-sided.
 
 ## References
 
@@ -73,7 +81,7 @@ data <- data.frame(
 result <- run_method("puniform", data)
 print(result)
 #>     method   estimate standard_error  ci_lower  ci_upper   p_value BF
-#> 1 puniform 0.03038879             NA -2.250357 0.3192963 0.4631793 NA
+#> 1 puniform 0.03038879             NA -2.250357 0.3192963 0.9263585 NA
 #>   convergence note  version tau_estimate tau_ci_lower tau_ci_upper tau_p_value
 #> 1        TRUE   NA original           NA           NA           NA          NA
 #>   bias_p_value method_setting

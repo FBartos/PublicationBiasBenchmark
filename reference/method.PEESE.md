@@ -3,8 +3,10 @@
 Implements the Precision-Effect Estimate with Standard Errors method for
 publication bias correction. PEESE regresses effect sizes against
 standard errors^2 to correct for publication bias. The intercept
-represents the bias-corrected effect size estimate. See Stanley and
-Doucouliagos (2014) for details.
+represents the bias-corrected effect size estimate. Its confidence
+interval and p-value use the t distribution with the residual degrees of
+freedom of the regression (k - 2). See Stanley and Doucouliagos (2014)
+for details.
 
 ## Usage
 
@@ -55,7 +57,7 @@ data <- data.frame(
 result <- run_method("PEESE", data)
 print(result)
 #>             method   estimate standard_error   ci_lower  ci_upper   p_value BF
-#> (Intercept)  PEESE 0.06720823     0.09919638 -0.1272167 0.2616331 0.5466436 NA
+#> (Intercept)  PEESE 0.06720823     0.09919638 -0.2484789 0.3828954 0.5466436 NA
 #>             convergence note bias_coefficient bias_p_value method_setting
 #> (Intercept)        TRUE   NA         14.88532    0.1927957        default
 ```

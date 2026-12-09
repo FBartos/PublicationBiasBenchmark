@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PublicationBiasBenchmark</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,6 +92,21 @@ benchmark: once published, it never changes. When new methods are added
 or an error is corrected, a new release is published and the older ones
 remain available. Any analysis based on a given release can therefore be
 reproduced exactly.</p>
+<p>The Carter2019 condition labels in releases 2026.1 and 2026.2
+interchange publication selection (<code>bias</code>) and questionable
+research practices (<code>QRP</code>).
+<code><a href="../reference/benchmark_catalog.html">benchmark_conditions()</a></code> warns when it returns these labels.
+Release 2026.3 corrects the labels; it retains each condition ID and the
+associated datasets.</p>
+<p>The binary Stanley2017 condition tables in those releases stored
+<code>mean_effect</code> as a risk difference and
+<code>effect_heterogeneity</code> as a probability-scale standard
+deviation. <code><a href="../reference/benchmark_catalog.html">benchmark_conditions()</a></code> presents the
+corresponding nominal log odds ratios and reference heterogeneity at the
+10% control risk. The original settings remain in
+<code>benchmark_catalog(release)$conditions</code>. The measures
+archived in those releases retain the original scoring. Release 2026.3
+stores the log odds ratio settings and measures scored against them.</p>
 <div class="section level2">
 <h2 id="which-release-am-i-using">Which Release Am I Using?<a class="anchor" aria-label="anchor" href="#which-release-am-i-using"></a>
 </h2>
@@ -141,12 +156,22 @@ used, together with the package
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td><a href="https://doi.org/10.5281/zenodo.25010084" class="external-link">2026.3</a></td>
+<td>Corrects the Carter2019 condition labels and the Stanley2017 log
+odds ratio settings. Replaces the fits of original p-uniform, AK, WLS,
+PET, PEESE, PET-PEESE, WAAP-WLS, and WILS with corrected p-values,
+confidence intervals, PET-PEESE choices, and WILS failures (see the
+package NEWS for version 0.5.0), and recomputes all performance
+measures. Datasets and the fits of the other methods are identical to
+2026.2.</td>
+</tr>
+<tr class="even">
 <td><a href="https://doi.org/10.5281/zenodo.23121978" class="external-link">2026.2</a></td>
 <td>Corrects 11 replacement-measure tables (AK, MAN, MMPH, and RTMA)
 that contained missing values because of a bug in combining results. All
 other files are identical to 2026.1.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="https://doi.org/10.5281/zenodo.23070787" class="external-link">2026.1</a></td>
 <td>The original benchmark, moved from OSF to Zenodo.</td>
 </tr>

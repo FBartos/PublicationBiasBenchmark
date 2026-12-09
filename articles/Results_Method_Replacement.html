@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PublicationBiasBenchmark</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@
     <li><a class="dropdown-item" href="../articles/Using_Precomputed_Measures.html">Use Precomputed Measures</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../articles/Benchmark_Releases.html">Releases</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
@@ -76,7 +77,7 @@
       <h1>Method Replacement Strategy</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/FBartos/PublicationBiasBenchmark/blob/v0.3.0/vignettes/Results_Method_Replacement.Rmd" class="external-link"><code>vignettes/Results_Method_Replacement.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/FBartos/PublicationBiasBenchmark/blob/master/vignettes/Results_Method_Replacement.Rmd" class="external-link"><code>vignettes/Results_Method_Replacement.Rmd</code></a></small>
       <div class="d-none name"><code>Results_Method_Replacement.Rmd</code></div>
     </div>
 
@@ -85,12 +86,14 @@
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>To handle cases where methods fail to converge, a method replacement
-strategy is implemented. This approach emulates what a data analyst
-might do in practice: if a sophisticated method fails to converge, they
-fall back to a simpler, more robust method. The replacement is applied
-sequentially: if the first replacement method also fails, the next
-method in the sequence is tried, and so on.</p>
+<p>To handle cases where methods fail to converge or do not return a
+value that a measure needs (the estimate, the confidence interval, or
+the test), a method replacement strategy is implemented. This approach
+emulates what a data analyst might do in practice: if a sophisticated
+method fails to converge, they fall back to a simpler, more robust
+method. The replacement is applied sequentially: if the first
+replacement method also fails, the next method in the sequence is tried,
+and so on.</p>
 <p>This strategy allows method performance to be evaluated in a more
 realistic scenario where non-convergence is handled pragmatically.
 However, it should be noted that results with replacement no longer
@@ -101,10 +104,11 @@ multiple different methods.</p>
 <h2 id="replacement-specification">Replacement Specification<a class="anchor" aria-label="anchor" href="#replacement-specification"></a>
 </h2>
 <p>The table below shows the replacement sequence for each method. When
-a method fails to converge, the methods in the “Replacement Sequence”
-column are applied in order until convergence is achieved or all
-replacement options are exhausted. An em-dash <code>—</code> indicates
-no replacement (the method is assumed to always converge).</p>
+a method fails to converge or does not return the needed value, the
+methods in the “Replacement Sequence” column are applied in order until
+convergence is achieved or all replacement options are exhausted. An
+em-dash <code>—</code> indicates no replacement (the method is assumed
+to always converge).</p>
 <table class="table">
 <colgroup>
 <col width="27%">

@@ -3,7 +3,9 @@
 Implements the Precision-Effect Test for publication bias correction.
 PET regresses effect sizes against standard errors to test for and
 correct publication bias. The intercept represents the bias-corrected
-effect size estimate. See Stanley and Doucouliagos (2014) for details.
+effect size estimate. Its confidence interval and p-value use the t
+distribution with the residual degrees of freedom of the regression (k -
+2). See Stanley and Doucouliagos (2014) for details.
 
 ## Usage
 
@@ -53,8 +55,8 @@ data <- data.frame(
 # Apply PET method
 result <- run_method("PET", data)
 print(result)
-#>             method   estimate standard_error  ci_lower  ci_upper   p_value BF
-#> (Intercept)    PET -0.1360294      0.1863442 -0.501264 0.2292052 0.5182334 NA
+#>             method   estimate standard_error   ci_lower ci_upper   p_value BF
+#> (Intercept)    PET -0.1360294      0.1863442 -0.7290598 0.457001 0.5182334 NA
 #>             convergence note bias_coefficient bias_p_value method_setting
 #> (Intercept)        TRUE   NA          3.59473     0.147487        default
 ```

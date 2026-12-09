@@ -6,7 +6,10 @@ high-powered studies based on the criterion that the WLS estimate
 divided by 2.8 is greater than or equal to the standard error. If at
 least 2 high-powered studies are found, uses WAAP (weighted average of
 adequate power studies only), otherwise uses the original WLS estimate.
-See Stanley et al. (2017) for details.
+The confidence interval and p-value use the t distribution with the
+residual degrees of freedom of the selected regression (the number of
+high-powered studies minus 1 for WAAP, k - 1 for WLS). See Stanley et
+al. (2017) for details.
 
 ## Usage
 
@@ -55,8 +58,8 @@ data <- data.frame(
 # Apply WAAPWLS method
 result <- run_method("WAAPWLS", data)
 print(result)
-#>              method  estimate standard_error  ci_lower  ci_upper    p_value BF
-#> (Intercept) WAAPWLS 0.2179928     0.04998789 0.1200165 0.3159691 0.01205352 NA
+#>              method  estimate standard_error   ci_lower  ci_upper    p_value BF
+#> (Intercept) WAAPWLS 0.2179928     0.04998789 0.07920416 0.3567815 0.01205352 NA
 #>             convergence note selected_method n_high_powered method_setting
 #> (Intercept)        TRUE   NA             WLS              0        default
 ```

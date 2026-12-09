@@ -15,6 +15,12 @@ necessarily the “best” method for a particular application. To select a
 suitable method for your application, consider also non-aggregated
 performance measures in conditions most relevant to your application.
 
+Values are averaged over the conditions in which a method could be
+scored. A method is left out of the ranking of a measure that does not
+apply to it (shown as NA; for example, p-curve provides no confidence
+interval or test). Condition-wise ranks place a method without a score
+in a condition last among the scored methods.
+
 - RMSE
 - Bias
 - Empirical SE
@@ -38,7 +44,9 @@ indicates a better method.
 
 Bias is the average difference between the meta-analytic estimate and
 the true effect across simulation runs. Ideally, this value should be
-close to 0.
+close to 0. The table shows the absolute bias averaged across
+conditions, so positive and negative biases in different conditions do
+not cancel out. A lower value indicates a better method.
 
 [TABLE]
 
@@ -135,7 +143,7 @@ the true effect across simulation runs. Ideally, this value should be
 close to 0. Values lower than -0.5 or larger than 0.5 are visualized as
 -0.5 and 0.5 respectively.
 
-![Raincloud plot showing bias across different
+![Raincloud plot showing empirical SE across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-47-1.png)
 
 The empirical SE is the standard deviation of the meta-analytic estimate
@@ -143,7 +151,7 @@ across simulation runs. A lower empirical SE indicates less variability
 and better method performance. Values larger than 0.5 are visualized as
 0.5.
 
-![Raincloud plot showing 95% confidence interval width across different
+![Raincloud plot showing interval score across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-48-1.png)
 
 The interval score measures the accuracy of a confidence interval by
@@ -166,7 +174,7 @@ methods](Results_Bom2019_files/figure-html/unnamed-chunk-50-1.png)
 the true effect. A lower average 95% CI length indicates a better
 method.
 
-![Raincloud plot showing positive likelihood ratio across different
+![Raincloud plot showing log positive likelihood ratio across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-51-1.png)
 
 The positive likelihood ratio is an overall summary measure of
@@ -177,7 +185,7 @@ method has a positive likelihood ratio greater than 1 (or a log positive
 likelihood ratio greater than 0). A higher (log) positive likelihood
 ratio indicates a better method.
 
-![Raincloud plot showing negative likelihood ratio across different
+![Raincloud plot showing log negative likelihood ratio across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-52-1.png)
 
 The negative likelihood ratio is an overall summary measure of
@@ -247,7 +255,7 @@ the true effect across simulation runs. Ideally, this value should be
 close to 0. Values lower than -0.5 or larger than 0.5 are visualized as
 -0.5 and 0.5 respectively.
 
-![Raincloud plot showing bias across different
+![Raincloud plot showing empirical SE across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-73-1.png)
 
 The empirical SE is the standard deviation of the meta-analytic estimate
@@ -255,7 +263,7 @@ across simulation runs. A lower empirical SE indicates less variability
 and better method performance. Values larger than 0.5 are visualized as
 0.5.
 
-![Raincloud plot showing 95% confidence interval width across different
+![Raincloud plot showing interval score across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-74-1.png)
 
 The interval score measures the accuracy of a confidence interval by
@@ -278,7 +286,7 @@ methods](Results_Bom2019_files/figure-html/unnamed-chunk-76-1.png)
 the true effect. A lower average 95% CI length indicates a better
 method.
 
-![Raincloud plot showing positive likelihood ratio across different
+![Raincloud plot showing log positive likelihood ratio across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-77-1.png)
 
 The positive likelihood ratio is an overall summary measure of
@@ -289,7 +297,7 @@ method has a positive likelihood ratio greater than 1 (or a log positive
 likelihood ratio greater than 0). A higher (log) positive likelihood
 ratio indicates a better method.
 
-![Raincloud plot showing negative likelihood ratio across different
+![Raincloud plot showing log negative likelihood ratio across different
 methods](Results_Bom2019_files/figure-html/unnamed-chunk-78-1.png)
 
 The negative likelihood ratio is an overall summary measure of
@@ -316,7 +324,11 @@ hypothesis was true. A higher power indicates a better method.
 
 ## Session Info
 
-This report was compiled on Sat Nov 07 19:37:40 2026 (UTC) using the
+Data: benchmark release 2026.3 (DOI 10.5281/zenodo.25010084, catalog
+SHA-256
+1b869db4edcb02fffe4e8d98430089f3a89e3d9b8fd1ffd74d528fa212492268).
+
+This report was compiled on Wed Dec 09 16:24:37 2026 (UTC) using the
 following computational environment
 
 ``` r
@@ -346,29 +358,26 @@ sessionInfo()
     ## 
     ## other attached packages:
     ## [1] scales_1.4.0                   ggdist_3.3.3                  
-    ## [3] ggplot2_4.0.3                  PublicationBiasBenchmark_0.3.0
+    ## [3] ggplot2_4.0.5                  PublicationBiasBenchmark_0.5.0
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6         xfun_0.62            bslib_0.12.0        
-    ##  [4] htmlwidgets_1.6.4    lattice_0.23-1       vctrs_0.7.3         
-    ##  [7] tools_4.6.2          Rdpack_2.6.6         generics_0.1.4      
-    ## [10] curl_8.1.0           sandwich_3.1-3       tibble_3.3.1        
-    ## [13] pkgconfig_2.0.3      RColorBrewer_1.1-3   S7_0.2.2            
-    ## [16] desc_1.4.3           distributional_0.9.0 lifecycle_1.0.5     
-    ## [19] compiler_4.6.2       farver_2.1.2         stringr_1.6.0       
-    ## [22] textshaping_1.0.5    htmltools_0.5.9      sass_0.4.10         
-    ## [25] clubSandwich_0.7.0   yaml_2.3.12          pillar_1.11.1       
-    ## [28] pkgdown_2.2.1        jquerylib_0.1.4      cachem_1.1.0        
-    ## [31] tidyselect_1.2.1     digest_0.6.39        stringi_1.8.9       
-    ## [34] dplyr_1.2.1          purrr_1.2.2          labeling_0.4.3      
-    ## [37] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           
-    ## [40] magrittr_2.0.5       triebeard_0.4.1      crul_1.6.0          
-    ## [43] osfr_0.2.9           withr_3.0.3          rmarkdown_2.32      
-    ## [46] httr_1.4.9           otel_0.2.0           ragg_1.5.2          
-    ## [49] zoo_1.9-1            kableExtra_1.4.1     memoise_2.0.1       
-    ## [52] evaluate_1.0.5       knitr_1.52           rbibutils_2.4.1     
-    ## [55] viridisLite_0.4.3    rlang_1.3.0          urltools_1.7.3.1    
-    ## [58] Rcpp_1.1.2           glue_1.8.1           httpcode_0.3.0      
-    ## [61] xml2_1.6.0           svglite_2.2.2        rstudioapi_0.19.0   
-    ## [64] jsonlite_2.0.0       R6_2.6.1             systemfonts_1.3.2   
-    ## [67] fs_2.1.0
+    ##  [1] sandwich_3.1-3       sass_0.5.0           generics_0.1.4      
+    ##  [4] xml2_1.6.0           stringi_1.8.9        lattice_0.23-1      
+    ##  [7] digest_0.6.39        magrittr_2.0.5       evaluate_1.0.5      
+    ## [10] grid_4.6.2           RColorBrewer_1.1-3   fastmap_1.2.0       
+    ## [13] jsonlite_2.0.0       viridisLite_0.4.3    textshaping_1.1.0   
+    ## [16] jquerylib_0.1.4      Rdpack_2.6.6         cli_3.6.6           
+    ## [19] rlang_1.3.0          rbibutils_2.4.1      withr_3.0.3         
+    ## [22] cachem_1.1.0         yaml_2.3.12          otel_0.3.0          
+    ## [25] tools_4.6.2          dplyr_1.2.1          kableExtra_1.4.1    
+    ## [28] curl_8.2.0           vctrs_0.7.3          R6_2.6.1            
+    ## [31] clubSandwich_0.7.1   zoo_1.9-1            lifecycle_1.0.5     
+    ## [34] stringr_1.6.0        fs_2.1.0             htmlwidgets_1.6.4   
+    ## [37] ragg_1.5.2           pkgconfig_2.0.3      desc_1.4.3          
+    ## [40] pkgdown_2.2.1        bslib_0.12.0         pillar_1.11.1       
+    ## [43] gtable_0.3.6         glue_1.8.1           Rcpp_1.1.2          
+    ## [46] systemfonts_1.3.5    xfun_0.63            tibble_3.3.1        
+    ## [49] tidyselect_1.2.1     rstudioapi_0.19.0    knitr_1.52          
+    ## [52] farver_2.1.2         htmltools_0.5.9      labeling_0.4.3      
+    ## [55] svglite_2.2.2        rmarkdown_2.32       compiler_4.6.2      
+    ## [58] S7_1.0.1             distributional_0.9.0

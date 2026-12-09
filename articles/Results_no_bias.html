@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PublicationBiasBenchmark</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@
     <li><a class="dropdown-item" href="../articles/Using_Precomputed_Measures.html">Use Precomputed Measures</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../articles/Benchmark_Releases.html">Releases</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
@@ -76,7 +77,7 @@
       <h1>Results: No bias</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/FBartos/PublicationBiasBenchmark/blob/v0.3.0/vignettes/Results_no_bias.Rmd" class="external-link"><code>vignettes/Results_no_bias.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/FBartos/PublicationBiasBenchmark/blob/master/vignettes/Results_no_bias.Rmd" class="external-link"><code>vignettes/Results_no_bias.Rmd</code></a></small>
       <div class="d-none name"><code>Results_no_bias.Rmd</code></div>
     </div>
 
@@ -97,6 +98,11 @@ necessarily the “best” method for a particular application. To select a
 suitable method for your application, consider also non-aggregated
 performance measures in conditions most relevant to your
 application.</p>
+<p>Values are averaged over the conditions in which a method could be
+scored. A method is left out of the ranking of a measure that does not
+apply to it (shown as NA; for example, p-curve provides no confidence
+interval or test). Condition-wise ranks place a method without a score
+in a condition last among the scored methods.</p>
 
 
 
@@ -395,7 +401,7 @@ SM (4PSM)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.132
+0.140
 </td>
 </tr>
 <tr>
@@ -406,7 +412,7 @@ PETPEESE (default)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.132
+0.140
 </td>
 <td style="text-align:right;">
 13
@@ -629,84 +635,64 @@ Value
 1
 </td>
 <td style="text-align:left;">
-RMA (default)
+WLS (default)
 </td>
 <td style="text-align:right;">
-0.000
+0.001
 </td>
 <td style="text-align:right;">
 1
 </td>
 <td style="text-align:left;">
+WLS (default)
+</td>
+<td style="text-align:right;">
+0.001
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:left;">
+FMA (default)
+</td>
+<td style="text-align:right;">
+0.001
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:left;">
+FMA (default)
+</td>
+<td style="text-align:right;">
+0.001
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:left;">
 RMA (default)
 </td>
 <td style="text-align:right;">
-0.000
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-2
-</td>
-<td style="text-align:left;">
-mean (default)
-</td>
-<td style="text-align:right;">
-0.000
-</td>
-<td style="text-align:right;">
-2
-</td>
-<td style="text-align:left;">
-mean (default)
-</td>
-<td style="text-align:right;">
-0.000
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-3
-</td>
-<td style="text-align:left;">
-WLS (default)
-</td>
-<td style="text-align:right;">
-0.000
+0.001
 </td>
 <td style="text-align:right;">
 3
 </td>
 <td style="text-align:left;">
-WLS (default)
+RMA (default)
 </td>
 <td style="text-align:right;">
-0.000
+0.001
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
 4
-</td>
-<td style="text-align:left;">
-FMA (default)
-</td>
-<td style="text-align:right;">
-0.000
-</td>
-<td style="text-align:right;">
-4
-</td>
-<td style="text-align:left;">
-FMA (default)
-</td>
-<td style="text-align:right;">
-0.000
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-5
 </td>
 <td style="text-align:left;">
 WAAPWLS (default)
@@ -715,10 +701,30 @@ WAAPWLS (default)
 0.001
 </td>
 <td style="text-align:right;">
-5
+4
 </td>
 <td style="text-align:left;">
 WAAPWLS (default)
+</td>
+<td style="text-align:right;">
+0.001
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:left;">
+mean (default)
+</td>
+<td style="text-align:right;">
+0.001
+</td>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:left;">
+mean (default)
 </td>
 <td style="text-align:right;">
 0.001
@@ -732,7 +738,7 @@ WAAPWLS (default)
 PEESE (default)
 </td>
 <td style="text-align:right;">
--0.001
+0.001
 </td>
 <td style="text-align:right;">
 6
@@ -741,7 +747,7 @@ PEESE (default)
 PEESE (default)
 </td>
 <td style="text-align:right;">
--0.001
+0.001
 </td>
 </tr>
 <tr>
@@ -752,16 +758,16 @@ PEESE (default)
 EK (default)
 </td>
 <td style="text-align:right;">
--0.002
+0.003
 </td>
 <td style="text-align:right;">
 7
 </td>
 <td style="text-align:left;">
-SM (4PSM)
+EK (default)
 </td>
 <td style="text-align:right;">
-0.001
+0.003
 </td>
 </tr>
 <tr>
@@ -772,61 +778,21 @@ SM (4PSM)
 PET (default)
 </td>
 <td style="text-align:right;">
--0.002
+0.003
 </td>
 <td style="text-align:right;">
-8
+7
 </td>
 <td style="text-align:left;">
-EK (default)
+PET (default)
 </td>
 <td style="text-align:right;">
--0.002
+0.003
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
 9
-</td>
-<td style="text-align:left;">
-SM (4PSM)
-</td>
-<td style="text-align:right;">
-0.002
-</td>
-<td style="text-align:right;">
-8
-</td>
-<td style="text-align:left;">
-PET (default)
-</td>
-<td style="text-align:right;">
--0.002
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-10
-</td>
-<td style="text-align:left;">
-AK (AK1)
-</td>
-<td style="text-align:right;">
--0.003
-</td>
-<td style="text-align:right;">
-10
-</td>
-<td style="text-align:left;">
-AK (AK2)
-</td>
-<td style="text-align:right;">
--0.002
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-11
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -835,7 +801,7 @@ SM (3PSM)
 0.005
 </td>
 <td style="text-align:right;">
-11
+9
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -846,122 +812,162 @@ SM (3PSM)
 </tr>
 <tr>
 <td style="text-align:right;">
-12
+10
 </td>
 <td style="text-align:left;">
-PETPEESE (default)
+SM (4PSM)
 </td>
 <td style="text-align:right;">
--0.011
+0.012
 </td>
 <td style="text-align:right;">
-12
+10
 </td>
 <td style="text-align:left;">
-AK (AK1)
+SM (4PSM)
 </td>
 <td style="text-align:right;">
--0.004
+0.011
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
-13
+11
 </td>
 <td style="text-align:left;">
 trimfill (default)
 </td>
 <td style="text-align:right;">
--0.013
+0.013
 </td>
 <td style="text-align:right;">
-13
+11
 </td>
 <td style="text-align:left;">
-PETPEESE (default)
+trimfill (default)
 </td>
 <td style="text-align:right;">
--0.011
+0.013
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
-14
+12
 </td>
 <td style="text-align:left;">
 MAIVE (default)
 </td>
 <td style="text-align:right;">
--0.014
+0.014
 </td>
 <td style="text-align:right;">
-14
+12
 </td>
 <td style="text-align:left;">
-trimfill (default)
+MAIVE (default)
 </td>
 <td style="text-align:right;">
--0.013
+0.014
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
-15
+13
+</td>
+<td style="text-align:left;">
+PETPEESE (default)
+</td>
+<td style="text-align:right;">
+0.016
+</td>
+<td style="text-align:right;">
+13
+</td>
+<td style="text-align:left;">
+PETPEESE (default)
+</td>
+<td style="text-align:right;">
+0.016
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+14
 </td>
 <td style="text-align:left;">
 WILS (default)
 </td>
 <td style="text-align:right;">
--0.018
+0.018
 </td>
 <td style="text-align:right;">
-15
+14
 </td>
 <td style="text-align:left;">
-MAIVE (default)
+WILS (default)
 </td>
 <td style="text-align:right;">
--0.014
+0.018
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
-16
+15
 </td>
 <td style="text-align:left;">
 MAIVE (WAIVE)
 </td>
 <td style="text-align:right;">
--0.019
+0.019
 </td>
 <td style="text-align:right;">
-16
+15
 </td>
 <td style="text-align:left;">
-WILS (default)
+MAIVE (WAIVE)
 </td>
 <td style="text-align:right;">
--0.018
+0.019
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
-17
+16
 </td>
 <td style="text-align:left;">
 AK (AK2)
 </td>
 <td style="text-align:right;">
-0.033
+0.034
+</td>
+<td style="text-align:right;">
+16
+</td>
+<td style="text-align:left;">
+RoBMA (PSMA)
+</td>
+<td style="text-align:right;">
+0.036
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+17
+</td>
+<td style="text-align:left;">
+RoBMA (PSMA)
+</td>
+<td style="text-align:right;">
+0.036
 </td>
 <td style="text-align:right;">
 17
 </td>
 <td style="text-align:left;">
-MAIVE (WAIVE)
+AK (AK1)
 </td>
 <td style="text-align:right;">
--0.019
+0.042
 </td>
 </tr>
 <tr>
@@ -969,19 +975,19 @@ MAIVE (WAIVE)
 18
 </td>
 <td style="text-align:left;">
-RoBMA (PSMA)
+AK (AK1)
 </td>
 <td style="text-align:right;">
--0.036
+0.047
 </td>
 <td style="text-align:right;">
 18
 </td>
 <td style="text-align:left;">
-RoBMA (PSMA)
+AK (AK2)
 </td>
 <td style="text-align:right;">
--0.036
+0.042
 </td>
 </tr>
 <tr>
@@ -989,10 +995,10 @@ RoBMA (PSMA)
 19
 </td>
 <td style="text-align:left;">
-puniform (default)
+pcurve (default)
 </td>
 <td style="text-align:right;">
--0.344
+0.352
 </td>
 <td style="text-align:right;">
 19
@@ -1001,7 +1007,7 @@ puniform (default)
 pcurve (default)
 </td>
 <td style="text-align:right;">
-0.187
+0.190
 </td>
 </tr>
 <tr>
@@ -1009,10 +1015,10 @@ pcurve (default)
 20
 </td>
 <td style="text-align:left;">
-pcurve (default)
+puniform (default)
 </td>
 <td style="text-align:right;">
-0.349
+0.412
 </td>
 <td style="text-align:right;">
 20
@@ -1021,7 +1027,7 @@ pcurve (default)
 puniform (default)
 </td>
 <td style="text-align:right;">
--0.198
+0.266
 </td>
 </tr>
 <tr>
@@ -1048,7 +1054,9 @@ puniform (star)
 </table>
 <p>Bias is the average difference between the meta-analytic estimate and
 the true effect across simulation runs. Ideally, this value should be
-close to 0.</p>
+close to 0. The table shows the absolute bias averaged across
+conditions, so positive and negative biases in different conditions do
+not cancel out. A lower value indicates a better method.</p>
 </div>
 <div class="fade tab-pane" id="empirical-se" role="tabpanel" aria-labelledby="empirical-se-tab">
 
@@ -1325,7 +1333,7 @@ SM (4PSM)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.132
+0.139
 </td>
 </tr>
 <tr>
@@ -1336,7 +1344,7 @@ PETPEESE (default)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.132
+0.139
 </td>
 <td style="text-align:right;">
 13
@@ -1580,7 +1588,7 @@ FMA (default)
 WLS (default)
 </td>
 <td style="text-align:right;">
-0.225
+0.224
 </td>
 <td style="text-align:right;">
 2
@@ -1589,7 +1597,7 @@ WLS (default)
 WLS (default)
 </td>
 <td style="text-align:right;">
-0.225
+0.224
 </td>
 </tr>
 <tr>
@@ -1697,59 +1705,59 @@ SM (3PSM)
 8
 </td>
 <td style="text-align:left;">
-WAAPWLS (default)
+WILS (default)
 </td>
 <td style="text-align:right;">
-0.318
+0.308
 </td>
 <td style="text-align:right;">
 8
 </td>
 <td style="text-align:left;">
+WILS (default)
+</td>
+<td style="text-align:right;">
+0.308
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+puniform (star)
+</td>
+<td style="text-align:right;">
+0.364
+</td>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+puniform (star)
+</td>
+<td style="text-align:right;">
+0.357
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:left;">
 WAAPWLS (default)
 </td>
 <td style="text-align:right;">
-0.318
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-9
-</td>
-<td style="text-align:left;">
-WILS (default)
-</td>
-<td style="text-align:right;">
-0.339
-</td>
-<td style="text-align:right;">
-9
-</td>
-<td style="text-align:left;">
-WILS (default)
-</td>
-<td style="text-align:right;">
-0.339
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-10
-</td>
-<td style="text-align:left;">
-puniform (star)
-</td>
-<td style="text-align:right;">
-0.364
+0.376
 </td>
 <td style="text-align:right;">
 10
 </td>
 <td style="text-align:left;">
-puniform (star)
+WAAPWLS (default)
 </td>
 <td style="text-align:right;">
-0.364
+0.376
 </td>
 </tr>
 <tr>
@@ -1760,7 +1768,7 @@ puniform (star)
 PEESE (default)
 </td>
 <td style="text-align:right;">
-0.445
+0.440
 </td>
 <td style="text-align:right;">
 11
@@ -1789,7 +1797,7 @@ SM (4PSM)
 PEESE (default)
 </td>
 <td style="text-align:right;">
-0.445
+0.440
 </td>
 </tr>
 <tr>
@@ -1809,7 +1817,7 @@ AK (AK2)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.679
+0.731
 </td>
 </tr>
 <tr>
@@ -1820,7 +1828,7 @@ PETPEESE (default)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.679
+0.731
 </td>
 <td style="text-align:right;">
 14
@@ -1863,24 +1871,24 @@ EK (default)
 0.840
 </td>
 <td style="text-align:right;">
+15
+</td>
+<td style="text-align:left;">
+PET (default)
+</td>
+<td style="text-align:right;">
+0.840
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
 16
 </td>
 <td style="text-align:left;">
 PET (default)
 </td>
 <td style="text-align:right;">
-0.850
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-17
-</td>
-<td style="text-align:left;">
-PET (default)
-</td>
-<td style="text-align:right;">
-0.850
+0.840
 </td>
 <td style="text-align:right;">
 17
@@ -1954,22 +1962,22 @@ AK (AK2)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -2102,10 +2110,10 @@ puniform (star)
 5
 </td>
 <td style="text-align:left;">
-SM (4PSM)
+WAAPWLS (default)
 </td>
 <td style="text-align:right;">
-0.949
+0.950
 </td>
 <td style="text-align:right;">
 5
@@ -2122,13 +2130,33 @@ RMA (default)
 6
 </td>
 <td style="text-align:left;">
-MAIVE (default)
+SM (4PSM)
 </td>
 <td style="text-align:right;">
 0.949
 </td>
 <td style="text-align:right;">
 6
+</td>
+<td style="text-align:left;">
+WAAPWLS (default)
+</td>
+<td style="text-align:right;">
+0.950
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+7
+</td>
+<td style="text-align:left;">
+MAIVE (default)
+</td>
+<td style="text-align:right;">
+0.949
+</td>
+<td style="text-align:right;">
+7
 </td>
 <td style="text-align:left;">
 MAIVE (default)
@@ -2139,7 +2167,7 @@ MAIVE (default)
 </tr>
 <tr>
 <td style="text-align:right;">
-7
+8
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -2148,7 +2176,7 @@ SM (3PSM)
 0.948
 </td>
 <td style="text-align:right;">
-6
+7
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -2159,16 +2187,36 @@ SM (3PSM)
 </tr>
 <tr>
 <td style="text-align:right;">
-8
+9
 </td>
 <td style="text-align:left;">
-EK (default)
+WLS (default)
+</td>
+<td style="text-align:right;">
+0.946
+</td>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+WLS (default)
+</td>
+<td style="text-align:right;">
+0.946
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:left;">
+PETPEESE (default)
 </td>
 <td style="text-align:right;">
 0.943
 </td>
 <td style="text-align:right;">
-8
+10
 </td>
 <td style="text-align:left;">
 SM (4PSM)
@@ -2179,16 +2227,36 @@ SM (4PSM)
 </tr>
 <tr>
 <td style="text-align:right;">
-9
+11
 </td>
 <td style="text-align:left;">
-mean (default)
+EK (default)
 </td>
 <td style="text-align:right;">
-0.929
+0.943
 </td>
 <td style="text-align:right;">
-9
+11
+</td>
+<td style="text-align:left;">
+PETPEESE (default)
+</td>
+<td style="text-align:right;">
+0.943
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+11
+</td>
+<td style="text-align:left;">
+PET (default)
+</td>
+<td style="text-align:right;">
+0.943
+</td>
+<td style="text-align:right;">
+12
 </td>
 <td style="text-align:left;">
 EK (default)
@@ -2199,16 +2267,27 @@ EK (default)
 </tr>
 <tr>
 <td style="text-align:right;">
-10
+13
 </td>
 <td style="text-align:left;">
-WLS (default)
+PEESE (default)
 </td>
 <td style="text-align:right;">
-0.927
+0.942
 </td>
 <td style="text-align:right;">
-10
+12
+</td>
+<td style="text-align:left;">
+PET (default)
+</td>
+<td style="text-align:right;">
+0.943
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+14
 </td>
 <td style="text-align:left;">
 mean (default)
@@ -2216,10 +2295,19 @@ mean (default)
 <td style="text-align:right;">
 0.929
 </td>
+<td style="text-align:right;">
+14
+</td>
+<td style="text-align:left;">
+PEESE (default)
+</td>
+<td style="text-align:right;">
+0.942
+</td>
 </tr>
 <tr>
 <td style="text-align:right;">
-11
+15
 </td>
 <td style="text-align:left;">
 FMA (default)
@@ -2228,93 +2316,13 @@ FMA (default)
 0.927
 </td>
 <td style="text-align:right;">
-11
-</td>
-<td style="text-align:left;">
-WLS (default)
-</td>
-<td style="text-align:right;">
-0.927
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-12
-</td>
-<td style="text-align:left;">
-PETPEESE (default)
-</td>
-<td style="text-align:right;">
-0.925
-</td>
-<td style="text-align:right;">
-12
-</td>
-<td style="text-align:left;">
-FMA (default)
-</td>
-<td style="text-align:right;">
-0.927
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-13
-</td>
-<td style="text-align:left;">
-PET (default)
-</td>
-<td style="text-align:right;">
-0.922
-</td>
-<td style="text-align:right;">
-13
-</td>
-<td style="text-align:left;">
-PETPEESE (default)
-</td>
-<td style="text-align:right;">
-0.925
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-14
-</td>
-<td style="text-align:left;">
-PEESE (default)
-</td>
-<td style="text-align:right;">
-0.920
-</td>
-<td style="text-align:right;">
-14
-</td>
-<td style="text-align:left;">
-PET (default)
-</td>
-<td style="text-align:right;">
-0.922
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
 15
 </td>
 <td style="text-align:left;">
-WAAPWLS (default)
+mean (default)
 </td>
 <td style="text-align:right;">
-0.910
-</td>
-<td style="text-align:right;">
-15
-</td>
-<td style="text-align:left;">
-PEESE (default)
-</td>
-<td style="text-align:right;">
-0.920
+0.929
 </td>
 </tr>
 <tr>
@@ -2331,10 +2339,10 @@ trimfill (default)
 16
 </td>
 <td style="text-align:left;">
-WAAPWLS (default)
+FMA (default)
 </td>
 <td style="text-align:right;">
-0.910
+0.927
 </td>
 </tr>
 <tr>
@@ -2365,7 +2373,7 @@ trimfill (default)
 WILS (default)
 </td>
 <td style="text-align:right;">
-0.861
+0.889
 </td>
 <td style="text-align:right;">
 18
@@ -2374,7 +2382,7 @@ WILS (default)
 WILS (default)
 </td>
 <td style="text-align:right;">
-0.861
+0.889
 </td>
 </tr>
 <tr>
@@ -2419,22 +2427,22 @@ MAIVE (WAIVE)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -2486,79 +2494,79 @@ Value
 1
 </td>
 <td style="text-align:left;">
-WILS (default)
+FMA (default)
 </td>
 <td style="text-align:right;">
-0.161
+0.166
 </td>
 <td style="text-align:right;">
 1
 </td>
 <td style="text-align:left;">
+FMA (default)
+</td>
+<td style="text-align:right;">
+0.166
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:left;">
+RoBMA (PSMA)
+</td>
+<td style="text-align:right;">
+0.172
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:left;">
+RoBMA (PSMA)
+</td>
+<td style="text-align:right;">
+0.172
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:left;">
+mean (default)
+</td>
+<td style="text-align:right;">
+0.178
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:left;">
+mean (default)
+</td>
+<td style="text-align:right;">
+0.178
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+4
+</td>
+<td style="text-align:left;">
 WILS (default)
 </td>
 <td style="text-align:right;">
-0.161
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-2
-</td>
-<td style="text-align:left;">
-FMA (default)
-</td>
-<td style="text-align:right;">
-0.166
-</td>
-<td style="text-align:right;">
-2
-</td>
-<td style="text-align:left;">
-FMA (default)
-</td>
-<td style="text-align:right;">
-0.166
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-3
-</td>
-<td style="text-align:left;">
-WLS (default)
-</td>
-<td style="text-align:right;">
-0.166
-</td>
-<td style="text-align:right;">
-3
-</td>
-<td style="text-align:left;">
-WLS (default)
-</td>
-<td style="text-align:right;">
-0.166
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-4
-</td>
-<td style="text-align:left;">
-RoBMA (PSMA)
-</td>
-<td style="text-align:right;">
-0.172
+0.186
 </td>
 <td style="text-align:right;">
 4
 </td>
 <td style="text-align:left;">
-RoBMA (PSMA)
+WILS (default)
 </td>
 <td style="text-align:right;">
-0.172
+0.186
 </td>
 </tr>
 <tr>
@@ -2566,19 +2574,19 @@ RoBMA (PSMA)
 5
 </td>
 <td style="text-align:left;">
-mean (default)
+WLS (default)
 </td>
 <td style="text-align:right;">
-0.178
+0.186
 </td>
 <td style="text-align:right;">
 5
 </td>
 <td style="text-align:left;">
-mean (default)
+WLS (default)
 </td>
 <td style="text-align:right;">
-0.178
+0.186
 </td>
 </tr>
 <tr>
@@ -2624,26 +2632,6 @@ RMA (default)
 <tr>
 <td style="text-align:right;">
 8
-</td>
-<td style="text-align:left;">
-WAAPWLS (default)
-</td>
-<td style="text-align:right;">
-0.192
-</td>
-<td style="text-align:right;">
-8
-</td>
-<td style="text-align:left;">
-WAAPWLS (default)
-</td>
-<td style="text-align:right;">
-0.192
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-9
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -2652,7 +2640,7 @@ SM (3PSM)
 0.253
 </td>
 <td style="text-align:right;">
-9
+8
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -2663,22 +2651,42 @@ SM (3PSM)
 </tr>
 <tr>
 <td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+puniform (star)
+</td>
+<td style="text-align:right;">
+0.327
+</td>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+puniform (star)
+</td>
+<td style="text-align:right;">
+0.320
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
 10
 </td>
 <td style="text-align:left;">
-PEESE (default)
+WAAPWLS (default)
 </td>
 <td style="text-align:right;">
-0.316
+0.333
 </td>
 <td style="text-align:right;">
 10
 </td>
 <td style="text-align:left;">
-PEESE (default)
+WAAPWLS (default)
 </td>
 <td style="text-align:right;">
-0.316
+0.333
 </td>
 </tr>
 <tr>
@@ -2686,19 +2694,19 @@ PEESE (default)
 11
 </td>
 <td style="text-align:left;">
-puniform (star)
+PEESE (default)
 </td>
 <td style="text-align:right;">
-0.327
+0.360
 </td>
 <td style="text-align:right;">
 11
 </td>
 <td style="text-align:left;">
-puniform (star)
+SM (4PSM)
 </td>
 <td style="text-align:right;">
-0.327
+0.358
 </td>
 </tr>
 <tr>
@@ -2715,10 +2723,10 @@ SM (4PSM)
 12
 </td>
 <td style="text-align:left;">
-SM (4PSM)
+PEESE (default)
 </td>
 <td style="text-align:right;">
-0.358
+0.360
 </td>
 </tr>
 <tr>
@@ -2735,22 +2743,13 @@ AK (AK2)
 13
 </td>
 <td style="text-align:left;">
-PETPEESE (default)
+MAIVE (WAIVE)
 </td>
 <td style="text-align:right;">
-0.533
+0.550
 </td>
 </tr>
 <tr>
-<td style="text-align:right;">
-14
-</td>
-<td style="text-align:left;">
-PETPEESE (default)
-</td>
-<td style="text-align:right;">
-0.533
-</td>
 <td style="text-align:right;">
 14
 </td>
@@ -2760,39 +2759,28 @@ MAIVE (WAIVE)
 <td style="text-align:right;">
 0.550
 </td>
+<td style="text-align:right;">
+14
+</td>
+<td style="text-align:left;">
+PETPEESE (default)
+</td>
+<td style="text-align:right;">
+0.618
+</td>
 </tr>
 <tr>
 <td style="text-align:right;">
 15
 </td>
 <td style="text-align:left;">
-MAIVE (WAIVE)
+PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.550
+0.618
 </td>
 <td style="text-align:right;">
 15
-</td>
-<td style="text-align:left;">
-PET (default)
-</td>
-<td style="text-align:right;">
-0.609
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-16
-</td>
-<td style="text-align:left;">
-PET (default)
-</td>
-<td style="text-align:right;">
-0.609
-</td>
-<td style="text-align:right;">
-16
 </td>
 <td style="text-align:left;">
 MAIVE (default)
@@ -2803,7 +2791,7 @@ MAIVE (default)
 </tr>
 <tr>
 <td style="text-align:right;">
-17
+16
 </td>
 <td style="text-align:left;">
 MAIVE (default)
@@ -2812,7 +2800,7 @@ MAIVE (default)
 0.687
 </td>
 <td style="text-align:right;">
-17
+16
 </td>
 <td style="text-align:left;">
 EK (default)
@@ -2823,10 +2811,30 @@ EK (default)
 </tr>
 <tr>
 <td style="text-align:right;">
-18
+17
 </td>
 <td style="text-align:left;">
 EK (default)
+</td>
+<td style="text-align:right;">
+0.694
+</td>
+<td style="text-align:right;">
+16
+</td>
+<td style="text-align:left;">
+PET (default)
+</td>
+<td style="text-align:right;">
+0.694
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+17
+</td>
+<td style="text-align:left;">
+PET (default)
 </td>
 <td style="text-align:right;">
 0.694
@@ -2883,22 +2891,22 @@ AK (AK2)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -2973,7 +2981,7 @@ RoBMA (PSMA)
 AK (AK1)
 </td>
 <td style="text-align:right;">
-3.683
+4.064
 </td>
 <td style="text-align:right;">
 2
@@ -2982,7 +2990,7 @@ AK (AK1)
 AK (AK1)
 </td>
 <td style="text-align:right;">
-3.641
+3.837
 </td>
 </tr>
 <tr>
@@ -2993,7 +3001,7 @@ AK (AK1)
 AK (AK2)
 </td>
 <td style="text-align:right;">
-3.448
+3.822
 </td>
 <td style="text-align:right;">
 3
@@ -3002,7 +3010,7 @@ AK (AK2)
 AK (AK2)
 </td>
 <td style="text-align:right;">
-3.355
+3.671
 </td>
 </tr>
 <tr>
@@ -3010,10 +3018,10 @@ AK (AK2)
 4
 </td>
 <td style="text-align:left;">
-RMA (default)
+puniform (default)
 </td>
 <td style="text-align:right;">
-3.074
+3.348
 </td>
 <td style="text-align:right;">
 4
@@ -3030,10 +3038,10 @@ SM (3PSM)
 5
 </td>
 <td style="text-align:left;">
-SM (3PSM)
+RMA (default)
 </td>
 <td style="text-align:right;">
-3.067
+3.074
 </td>
 <td style="text-align:right;">
 5
@@ -3050,10 +3058,10 @@ RMA (default)
 6
 </td>
 <td style="text-align:left;">
-puniform (star)
+SM (3PSM)
 </td>
 <td style="text-align:right;">
-2.975
+3.067
 </td>
 <td style="text-align:right;">
 6
@@ -3070,10 +3078,10 @@ puniform (star)
 7
 </td>
 <td style="text-align:left;">
-FMA (default)
+puniform (star)
 </td>
 <td style="text-align:right;">
-2.952
+2.975
 </td>
 <td style="text-align:right;">
 7
@@ -3090,10 +3098,10 @@ FMA (default)
 8
 </td>
 <td style="text-align:left;">
-WLS (default)
+FMA (default)
 </td>
 <td style="text-align:right;">
-2.947
+2.952
 </td>
 <td style="text-align:right;">
 8
@@ -3110,10 +3118,10 @@ WLS (default)
 9
 </td>
 <td style="text-align:left;">
-WAAPWLS (default)
+WLS (default)
 </td>
 <td style="text-align:right;">
-2.803
+2.947
 </td>
 <td style="text-align:right;">
 9
@@ -3130,10 +3138,10 @@ SM (4PSM)
 10
 </td>
 <td style="text-align:left;">
-mean (default)
+WAAPWLS (default)
 </td>
 <td style="text-align:right;">
-2.750
+2.803
 </td>
 <td style="text-align:right;">
 10
@@ -3150,10 +3158,10 @@ WAAPWLS (default)
 11
 </td>
 <td style="text-align:left;">
-SM (4PSM)
+mean (default)
 </td>
 <td style="text-align:right;">
-2.714
+2.750
 </td>
 <td style="text-align:right;">
 11
@@ -3170,10 +3178,10 @@ mean (default)
 12
 </td>
 <td style="text-align:left;">
-PEESE (default)
+SM (4PSM)
 </td>
 <td style="text-align:right;">
-2.620
+2.714
 </td>
 <td style="text-align:right;">
 12
@@ -3190,10 +3198,10 @@ PEESE (default)
 13
 </td>
 <td style="text-align:left;">
-WILS (default)
+PEESE (default)
 </td>
 <td style="text-align:right;">
-2.557
+2.620
 </td>
 <td style="text-align:right;">
 13
@@ -3210,15 +3218,35 @@ WILS (default)
 14
 </td>
 <td style="text-align:left;">
-trimfill (default)
+WILS (default)
 </td>
 <td style="text-align:right;">
-2.434
+2.557
 </td>
 <td style="text-align:right;">
 14
 </td>
 <td style="text-align:left;">
+puniform (default)
+</td>
+<td style="text-align:right;">
+2.474
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+15
+</td>
+<td style="text-align:left;">
+trimfill (default)
+</td>
+<td style="text-align:right;">
+2.434
+</td>
+<td style="text-align:right;">
+15
+</td>
+<td style="text-align:left;">
 trimfill (default)
 </td>
 <td style="text-align:right;">
@@ -3227,42 +3255,22 @@ trimfill (default)
 </tr>
 <tr>
 <td style="text-align:right;">
-15
+16
 </td>
 <td style="text-align:left;">
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-2.406
+2.368
 </td>
 <td style="text-align:right;">
-15
+16
 </td>
 <td style="text-align:left;">
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-2.406
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-16
-</td>
-<td style="text-align:left;">
-puniform (default)
-</td>
-<td style="text-align:right;">
-2.199
-</td>
-<td style="text-align:right;">
-16
-</td>
-<td style="text-align:left;">
-EK (default)
-</td>
-<td style="text-align:right;">
-2.104
+2.368
 </td>
 </tr>
 <tr>
@@ -3276,10 +3284,10 @@ EK (default)
 2.104
 </td>
 <td style="text-align:right;">
-16
+17
 </td>
 <td style="text-align:left;">
-PET (default)
+EK (default)
 </td>
 <td style="text-align:right;">
 2.104
@@ -3296,13 +3304,13 @@ PET (default)
 2.104
 </td>
 <td style="text-align:right;">
-18
+17
 </td>
 <td style="text-align:left;">
-puniform (default)
+PET (default)
 </td>
 <td style="text-align:right;">
-2.075
+2.104
 </td>
 </tr>
 <tr>
@@ -3347,22 +3355,22 @@ MAIVE (WAIVE)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -3538,33 +3546,13 @@ WILS (default)
 7
 </td>
 <td style="text-align:left;">
-AK (AK1)
-</td>
-<td style="text-align:right;">
--4.742
-</td>
-<td style="text-align:right;">
-7
-</td>
-<td style="text-align:left;">
-AK (AK1)
-</td>
-<td style="text-align:right;">
--4.742
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-8
-</td>
-<td style="text-align:left;">
 SM (3PSM)
 </td>
 <td style="text-align:right;">
 -4.644
 </td>
 <td style="text-align:right;">
-8
+7
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -3575,7 +3563,7 @@ SM (3PSM)
 </tr>
 <tr>
 <td style="text-align:right;">
-9
+8
 </td>
 <td style="text-align:left;">
 puniform (star)
@@ -3584,13 +3572,33 @@ puniform (star)
 -4.533
 </td>
 <td style="text-align:right;">
-9
+8
 </td>
 <td style="text-align:left;">
 puniform (star)
 </td>
 <td style="text-align:right;">
 -4.533
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+AK (AK1)
+</td>
+<td style="text-align:right;">
+-4.504
+</td>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+AK (AK1)
+</td>
+<td style="text-align:right;">
+-4.505
 </td>
 </tr>
 <tr>
@@ -3607,10 +3615,10 @@ PEESE (default)
 10
 </td>
 <td style="text-align:left;">
-AK (AK2)
+SM (4PSM)
 </td>
 <td style="text-align:right;">
--4.284
+-4.182
 </td>
 </tr>
 <tr>
@@ -3627,10 +3635,10 @@ SM (4PSM)
 11
 </td>
 <td style="text-align:left;">
-SM (4PSM)
+PEESE (default)
 </td>
 <td style="text-align:right;">
--4.182
+-4.180
 </td>
 </tr>
 <tr>
@@ -3641,16 +3649,16 @@ SM (4PSM)
 AK (AK2)
 </td>
 <td style="text-align:right;">
--3.333
+-3.251
 </td>
 <td style="text-align:right;">
 12
 </td>
 <td style="text-align:left;">
-PEESE (default)
+AK (AK2)
 </td>
 <td style="text-align:right;">
--4.180
+-4.049
 </td>
 </tr>
 <tr>
@@ -3661,7 +3669,7 @@ PEESE (default)
 puniform (default)
 </td>
 <td style="text-align:right;">
--3.280
+-3.075
 </td>
 <td style="text-align:right;">
 13
@@ -3670,7 +3678,7 @@ puniform (default)
 puniform (default)
 </td>
 <td style="text-align:right;">
--3.290
+-3.066
 </td>
 </tr>
 <tr>
@@ -3681,7 +3689,7 @@ puniform (default)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
--2.791
+-2.789
 </td>
 <td style="text-align:right;">
 14
@@ -3690,7 +3698,7 @@ PETPEESE (default)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
--2.791
+-2.789
 </td>
 </tr>
 <tr>
@@ -3815,22 +3823,22 @@ MAIVE (WAIVE)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -3909,7 +3917,7 @@ RoBMA (PSMA)
 AK (AK1)
 </td>
 <td style="text-align:right;">
-0.024
+0.022
 </td>
 <td style="text-align:right;">
 2
@@ -3918,7 +3926,7 @@ AK (AK1)
 AK (AK1)
 </td>
 <td style="text-align:right;">
-0.024
+0.023
 </td>
 </tr>
 <tr>
@@ -3929,7 +3937,7 @@ AK (AK1)
 AK (AK2)
 </td>
 <td style="text-align:right;">
-0.032
+0.022
 </td>
 <td style="text-align:right;">
 3
@@ -3938,7 +3946,7 @@ AK (AK2)
 AK (AK2)
 </td>
 <td style="text-align:right;">
-0.034
+0.028
 </td>
 </tr>
 <tr>
@@ -4049,7 +4057,7 @@ WLS (default)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.054
+0.056
 </td>
 <td style="text-align:right;">
 9
@@ -4078,7 +4086,7 @@ SM (4PSM)
 PETPEESE (default)
 </td>
 <td style="text-align:right;">
-0.054
+0.056
 </td>
 </tr>
 <tr>
@@ -4146,10 +4154,10 @@ PET (default)
 14
 </td>
 <td style="text-align:left;">
-FMA (default)
+puniform (default)
 </td>
 <td style="text-align:right;">
-0.068
+0.065
 </td>
 <td style="text-align:right;">
 14
@@ -4166,10 +4174,10 @@ FMA (default)
 15
 </td>
 <td style="text-align:left;">
-mean (default)
+FMA (default)
 </td>
 <td style="text-align:right;">
-0.070
+0.068
 </td>
 <td style="text-align:right;">
 15
@@ -4186,10 +4194,10 @@ mean (default)
 16
 </td>
 <td style="text-align:left;">
-WILS (default)
+mean (default)
 </td>
 <td style="text-align:right;">
-0.076
+0.070
 </td>
 <td style="text-align:right;">
 16
@@ -4206,15 +4214,35 @@ WILS (default)
 17
 </td>
 <td style="text-align:left;">
-trimfill (default)
+WILS (default)
 </td>
 <td style="text-align:right;">
-0.092
+0.076
 </td>
 <td style="text-align:right;">
 17
 </td>
 <td style="text-align:left;">
+puniform (default)
+</td>
+<td style="text-align:right;">
+0.078
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+18
+</td>
+<td style="text-align:left;">
+trimfill (default)
+</td>
+<td style="text-align:right;">
+0.092
+</td>
+<td style="text-align:right;">
+18
+</td>
+<td style="text-align:left;">
 trimfill (default)
 </td>
 <td style="text-align:right;">
@@ -4223,7 +4251,7 @@ trimfill (default)
 </tr>
 <tr>
 <td style="text-align:right;">
-18
+19
 </td>
 <td style="text-align:left;">
 MAIVE (default)
@@ -4232,33 +4260,13 @@ MAIVE (default)
 0.107
 </td>
 <td style="text-align:right;">
-18
+19
 </td>
 <td style="text-align:left;">
 MAIVE (default)
 </td>
 <td style="text-align:right;">
 0.107
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-19
-</td>
-<td style="text-align:left;">
-puniform (default)
-</td>
-<td style="text-align:right;">
-0.129
-</td>
-<td style="text-align:right;">
-19
-</td>
-<td style="text-align:left;">
-puniform (default)
-</td>
-<td style="text-align:right;">
-0.124
 </td>
 </tr>
 <tr>
@@ -4283,22 +4291,22 @@ MAIVE (WAIVE)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -4471,53 +4479,13 @@ WILS (default)
 7
 </td>
 <td style="text-align:left;">
-AK (AK2)
-</td>
-<td style="text-align:right;">
-0.928
-</td>
-<td style="text-align:right;">
-7
-</td>
-<td style="text-align:left;">
-AK (AK1)
-</td>
-<td style="text-align:right;">
-0.918
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-8
-</td>
-<td style="text-align:left;">
-AK (AK1)
-</td>
-<td style="text-align:right;">
-0.918
-</td>
-<td style="text-align:right;">
-7
-</td>
-<td style="text-align:left;">
-AK (AK2)
-</td>
-<td style="text-align:right;">
-0.918
-</td>
-</tr>
-<tr>
-<td style="text-align:right;">
-9
-</td>
-<td style="text-align:left;">
 SM (3PSM)
 </td>
 <td style="text-align:right;">
 0.904
 </td>
 <td style="text-align:right;">
-9
+7
 </td>
 <td style="text-align:left;">
 SM (3PSM)
@@ -4528,7 +4496,27 @@ SM (3PSM)
 </tr>
 <tr>
 <td style="text-align:right;">
-10
+8
+</td>
+<td style="text-align:left;">
+AK (AK2)
+</td>
+<td style="text-align:right;">
+0.903
+</td>
+<td style="text-align:right;">
+8
+</td>
+<td style="text-align:left;">
+puniform (star)
+</td>
+<td style="text-align:right;">
+0.889
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+9
 </td>
 <td style="text-align:left;">
 puniform (star)
@@ -4537,13 +4525,33 @@ puniform (star)
 0.889
 </td>
 <td style="text-align:right;">
+9
+</td>
+<td style="text-align:left;">
+AK (AK1)
+</td>
+<td style="text-align:right;">
+0.871
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
 10
 </td>
 <td style="text-align:left;">
-puniform (star)
+AK (AK1)
 </td>
 <td style="text-align:right;">
-0.889
+0.871
+</td>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:left;">
+AK (AK2)
+</td>
+<td style="text-align:right;">
+0.871
 </td>
 </tr>
 <tr>
@@ -4614,7 +4622,7 @@ PEESE (default)
 puniform (default)
 </td>
 <td style="text-align:right;">
-0.748
+0.687
 </td>
 <td style="text-align:right;">
 14
@@ -4623,7 +4631,7 @@ puniform (default)
 puniform (default)
 </td>
 <td style="text-align:right;">
-0.750
+0.689
 </td>
 </tr>
 <tr>
@@ -4748,22 +4756,22 @@ RoBMA (PSMA)
 </tr>
 <tr>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 <td style="text-align:right;">
-21
+NA
 </td>
 <td style="text-align:left;">
 pcurve (default)
 </td>
 <td style="text-align:right;">
-NaN
+NA
 </td>
 </tr>
 </tbody>
@@ -4830,7 +4838,7 @@ close to 0. Values lower than -0.5 or larger than 0.5 are visualized as
 </div>
 <div class="fade tab-pane" id="empirical-se-1" role="tabpanel" aria-labelledby="empirical-se-1-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-47-1.png" class="r-plt" alt="Raincloud plot showing bias across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-47-1.png" class="r-plt" alt="Raincloud plot showing empirical SE across different methods" width="700"></p>
 <p>The empirical SE is the standard deviation of the meta-analytic
 estimate across simulation runs. A lower empirical SE indicates less
 variability and better method performance. Values larger than 0.5 are
@@ -4838,7 +4846,7 @@ visualized as 0.5.</p>
 </div>
 <div class="fade tab-pane" id="interval-score-1" role="tabpanel" aria-labelledby="interval-score-1-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-48-1.png" class="r-plt" alt="Raincloud plot showing 95% confidence interval width across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-48-1.png" class="r-plt" alt="Raincloud plot showing interval score across different methods" width="700"></p>
 <p>The interval score measures the accuracy of a confidence interval by
 combining its width and coverage. It penalizes intervals that are too
 wide or that fail to include the true value. A lower interval score
@@ -4861,7 +4869,7 @@ method.</p>
 </div>
 <div class="fade tab-pane" id="log-positive-likelihood-ratio-1" role="tabpanel" aria-labelledby="log-positive-likelihood-ratio-1-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-51-1.png" class="r-plt" alt="Raincloud plot showing positive likelihood ratio across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-51-1.png" class="r-plt" alt="Raincloud plot showing log positive likelihood ratio across different methods" width="700"></p>
 <p>The positive likelihood ratio is an overall summary measure of
 hypothesis testing performance that combines power and type I error
 rate. It indicates how much a significant test result changes the odds
@@ -4872,7 +4880,7 @@ ratio indicates a better method.</p>
 </div>
 <div class="fade tab-pane" id="log-negative-likelihood-ratio-1" role="tabpanel" aria-labelledby="log-negative-likelihood-ratio-1-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-52-1.png" class="r-plt" alt="Raincloud plot showing negative likelihood ratio across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-52-1.png" class="r-plt" alt="Raincloud plot showing log negative likelihood ratio across different methods" width="700"></p>
 <p>The negative likelihood ratio is an overall summary measure of
 hypothesis testing performance that combines power and type I error
 rate. It indicates how much a non-significant test result changes the
@@ -4959,7 +4967,7 @@ close to 0. Values lower than -0.5 or larger than 0.5 are visualized as
 </div>
 <div class="fade tab-pane" id="empirical-se-2" role="tabpanel" aria-labelledby="empirical-se-2-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-73-1.png" class="r-plt" alt="Raincloud plot showing bias across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-73-1.png" class="r-plt" alt="Raincloud plot showing empirical SE across different methods" width="700"></p>
 <p>The empirical SE is the standard deviation of the meta-analytic
 estimate across simulation runs. A lower empirical SE indicates less
 variability and better method performance. Values larger than 0.5 are
@@ -4967,7 +4975,7 @@ visualized as 0.5.</p>
 </div>
 <div class="fade tab-pane" id="interval-score-2" role="tabpanel" aria-labelledby="interval-score-2-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-74-1.png" class="r-plt" alt="Raincloud plot showing 95% confidence interval width across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-74-1.png" class="r-plt" alt="Raincloud plot showing interval score across different methods" width="700"></p>
 <p>The interval score measures the accuracy of a confidence interval by
 combining its width and coverage. It penalizes intervals that are too
 wide or that fail to include the true value. A lower interval score
@@ -4990,7 +4998,7 @@ method.</p>
 </div>
 <div class="fade tab-pane" id="log-positive-likelihood-ratio-2" role="tabpanel" aria-labelledby="log-positive-likelihood-ratio-2-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-77-1.png" class="r-plt" alt="Raincloud plot showing positive likelihood ratio across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-77-1.png" class="r-plt" alt="Raincloud plot showing log positive likelihood ratio across different methods" width="700"></p>
 <p>The positive likelihood ratio is an overall summary measure of
 hypothesis testing performance that combines power and type I error
 rate. It indicates how much a significant test result changes the odds
@@ -5001,7 +5009,7 @@ ratio indicates a better method.</p>
 </div>
 <div class="fade tab-pane" id="log-negative-likelihood-ratio-2" role="tabpanel" aria-labelledby="log-negative-likelihood-ratio-2-tab">
 
-<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-78-1.png" class="r-plt" alt="Raincloud plot showing negative likelihood ratio across different methods" width="700"></p>
+<p><img src="Results_no_bias_files/figure-html/unnamed-chunk-78-1.png" class="r-plt" alt="Raincloud plot showing log negative likelihood ratio across different methods" width="700"></p>
 <p>The negative likelihood ratio is an overall summary measure of
 hypothesis testing performance that combines power and type I error
 rate. It indicates how much a non-significant test result changes the
@@ -5031,7 +5039,10 @@ hypothesis was true. A higher power indicates a better method.</p>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<p>This report was compiled on Sat Nov 07 19:42:01 2026 (UTC) using the
+<p>Data: benchmark release 2026.3 (DOI 10.5281/zenodo.25010084, catalog
+SHA-256
+1b869db4edcb02fffe4e8d98430089f3a89e3d9b8fd1ffd74d528fa212492268).</p>
+<p>This report was compiled on Wed Dec 09 16:30:32 2026 (UTC) using the
 following computational environment</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -5057,32 +5068,29 @@ following computational environment</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
 <span><span class="co">## [1] scales_1.4.0                   ggdist_3.3.3                  </span></span>
-<span><span class="co">## [3] ggplot2_4.0.3                  PublicationBiasBenchmark_0.3.0</span></span>
+<span><span class="co">## [3] ggplot2_4.0.5                  PublicationBiasBenchmark_0.5.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##  [1] gtable_0.3.6         xfun_0.62            bslib_0.12.0        </span></span>
-<span><span class="co">##  [4] htmlwidgets_1.6.4    lattice_0.23-1       vctrs_0.7.3         </span></span>
-<span><span class="co">##  [7] tools_4.6.2          Rdpack_2.6.6         generics_0.1.4      </span></span>
-<span><span class="co">## [10] curl_8.1.0           sandwich_3.1-3       tibble_3.3.1        </span></span>
-<span><span class="co">## [13] pkgconfig_2.0.3      RColorBrewer_1.1-3   S7_0.2.2            </span></span>
-<span><span class="co">## [16] desc_1.4.3           distributional_0.9.0 lifecycle_1.0.5     </span></span>
-<span><span class="co">## [19] compiler_4.6.2       farver_2.1.2         stringr_1.6.0       </span></span>
-<span><span class="co">## [22] textshaping_1.0.5    htmltools_0.5.9      sass_0.4.10         </span></span>
-<span><span class="co">## [25] clubSandwich_0.7.0   yaml_2.3.12          pillar_1.11.1       </span></span>
-<span><span class="co">## [28] pkgdown_2.2.1        jquerylib_0.1.4      cachem_1.1.0        </span></span>
-<span><span class="co">## [31] tidyselect_1.2.1     digest_0.6.39        stringi_1.8.9       </span></span>
-<span><span class="co">## [34] dplyr_1.2.1          purrr_1.2.2          labeling_0.4.3      </span></span>
-<span><span class="co">## [37] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           </span></span>
-<span><span class="co">## [40] magrittr_2.0.5       triebeard_0.4.1      crul_1.6.0          </span></span>
-<span><span class="co">## [43] osfr_0.2.9           withr_3.0.3          rmarkdown_2.32      </span></span>
-<span><span class="co">## [46] httr_1.4.9           otel_0.2.0           ragg_1.5.2          </span></span>
-<span><span class="co">## [49] zoo_1.9-1            kableExtra_1.4.1     memoise_2.0.1       </span></span>
-<span><span class="co">## [52] evaluate_1.0.5       knitr_1.52           rbibutils_2.4.1     </span></span>
-<span><span class="co">## [55] viridisLite_0.4.3    rlang_1.3.0          urltools_1.7.3.1    </span></span>
-<span><span class="co">## [58] Rcpp_1.1.2           glue_1.8.1           httpcode_0.3.0      </span></span>
-<span><span class="co">## [61] xml2_1.6.0           svglite_2.2.2        rstudioapi_0.19.0   </span></span>
-<span><span class="co">## [64] jsonlite_2.0.0       R6_2.6.1             systemfonts_1.3.2   </span></span>
-<span><span class="co">## [67] fs_2.1.0</span></span></code></pre>
+<span><span class="co">##  [1] sandwich_3.1-3       sass_0.5.0           generics_0.1.4      </span></span>
+<span><span class="co">##  [4] xml2_1.6.0           stringi_1.8.9        lattice_0.23-1      </span></span>
+<span><span class="co">##  [7] digest_0.6.39        magrittr_2.0.5       evaluate_1.0.5      </span></span>
+<span><span class="co">## [10] grid_4.6.2           RColorBrewer_1.1-3   fastmap_1.2.0       </span></span>
+<span><span class="co">## [13] jsonlite_2.0.0       viridisLite_0.4.3    textshaping_1.1.0   </span></span>
+<span><span class="co">## [16] jquerylib_0.1.4      Rdpack_2.6.6         cli_3.6.6           </span></span>
+<span><span class="co">## [19] rlang_1.3.0          rbibutils_2.4.1      withr_3.0.3         </span></span>
+<span><span class="co">## [22] cachem_1.1.0         yaml_2.3.12          otel_0.3.0          </span></span>
+<span><span class="co">## [25] tools_4.6.2          dplyr_1.2.1          kableExtra_1.4.1    </span></span>
+<span><span class="co">## [28] curl_8.2.0           vctrs_0.7.3          R6_2.6.1            </span></span>
+<span><span class="co">## [31] clubSandwich_0.7.1   zoo_1.9-1            lifecycle_1.0.5     </span></span>
+<span><span class="co">## [34] stringr_1.6.0        fs_2.1.0             htmlwidgets_1.6.4   </span></span>
+<span><span class="co">## [37] ragg_1.5.2           pkgconfig_2.0.3      desc_1.4.3          </span></span>
+<span><span class="co">## [40] pkgdown_2.2.1        bslib_0.12.0         pillar_1.11.1       </span></span>
+<span><span class="co">## [43] gtable_0.3.6         glue_1.8.1           Rcpp_1.1.2          </span></span>
+<span><span class="co">## [46] systemfonts_1.3.5    xfun_0.63            tibble_3.3.1        </span></span>
+<span><span class="co">## [49] tidyselect_1.2.1     rstudioapi_0.19.0    knitr_1.52          </span></span>
+<span><span class="co">## [52] farver_2.1.2         htmltools_0.5.9      labeling_0.4.3      </span></span>
+<span><span class="co">## [55] svglite_2.2.2        rmarkdown_2.32       compiler_4.6.2      </span></span>
+<span><span class="co">## [58] S7_1.0.1             distributional_0.9.0</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

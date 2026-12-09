@@ -2,9 +2,11 @@
 
 Implements the Precision-Effect Test and Precision-Effect Estimate with
 Standard Errors (PET-PEESE) regresses effect sizes against standard
-errors^2 to correct for publication bias. The intercept represents the
-bias-corrected effect size estimate. See Stanley and Doucouliagos (2014)
-for details.
+errors (PET) or standard errors^2 (PEESE) to correct for publication
+bias. The intercept represents the bias-corrected effect size estimate.
+Its confidence interval and p-value use the t distribution with the
+residual degrees of freedom of the selected regression (k - 2). See
+Stanley and Doucouliagos (2014) for details.
 
 ## Usage
 
@@ -37,12 +39,25 @@ The following settings are implemented
 
 - `"default"`:
 
-  (`conditional_alpha = 0.10`) determines whether to use PET (PET's
-  effect is not significant at alpha = 0.10 or PEESE estimate (PET's
-  effect is significant at alpha = 0.10)
+  (`conditional_alpha = 0.10`) reports the PEESE estimate when PET's
+  effect is positive and its two-sided p-value is at most 0.10 (a
+  one-sided test of a positive effect at 0.05), and the PET estimate
+  otherwise, including when PET's effect is significantly negative. This
+  is the rule of the simulation code of Carter et al. (2019) and Hong
+  and Reed (2021) .
 
 ## References
 
+Carter EC, Schönbrodt FD, Gervais WM, Hilgard J (2019). “Correcting for
+bias in psychology: A comparison of meta-analytic methods.” *Advances in
+Methods and Practices in Psychological Science*, **2**(2), 115-144.
+[doi:10.1177/2515245919847196](https://doi.org/10.1177/2515245919847196)
+.  
+  
+Hong S, Reed WR (2021). “Using Monte Carlo experiments to select
+meta-analytic estimators.” *Research Synthesis Methods*, **12**(2),
+192-215. [doi:10.1002/jrsm.1467](https://doi.org/10.1002/jrsm.1467) .  
+  
 Stanley TD, Doucouliagos H (2014). “Meta-regression approximations to
 reduce publication selection bias.” *Research Synthesis Methods*,
 **5**(1), 60–78.
@@ -64,8 +79,8 @@ data <- data.frame(
 # Apply PETPEESE method
 result <- run_method("PETPEESE", data)
 print(result)
-#>               method   estimate standard_error  ci_lower  ci_upper   p_value BF
-#> (Intercept) PETPEESE -0.1360294      0.1863442 -0.501264 0.2292052 0.5182334 NA
+#>               method   estimate standard_error   ci_lower ci_upper   p_value BF
+#> (Intercept) PETPEESE -0.1360294      0.1863442 -0.7290598 0.457001 0.5182334 NA
 #>             convergence note bias_coefficient bias_p_value selected_method
 #> (Intercept)        TRUE   NA          3.59473     0.147487             PET
 #>             method_setting

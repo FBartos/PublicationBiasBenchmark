@@ -69,22 +69,16 @@ data <- data.frame(
 
 # Apply MAN method
 result <- run_method("MMPH", data)
-#> Warning: There were 939 divergent transitions after warmup. See
+#> Warning: There were 764 divergent transitions after warmup. See
 #> https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
 #> to find out why this is a problem and how to eliminate them.
 #> Warning: Examine the pairs() plot to diagnose sampling problems
-#> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-#> Running the chains for more iterations may help. See
-#> https://mc-stan.org/misc/warnings.html#bulk-ess
-#> Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-#> Running the chains for more iterations may help. See
-#> https://mc-stan.org/misc/warnings.html#tail-ess
 print(result)
 #>   method   estimate standard_error   ci_lower  ci_upper p_value BF convergence
-#> 1   MMPH 0.09266129             NA -0.3357053 0.3904664      NA NA        TRUE
+#> 1   MMPH 0.09565404             NA -0.3389065 0.3728987      NA NA        TRUE
 #>   note estimate_median estimate_n_eff estimate_r_hat tau_estimate tau_median
-#> 1   NA       0.1148324        1068.03       1.001839    0.2483575  0.1871512
+#> 1   NA       0.1163242       1144.719       1.008125    0.2419953  0.1878484
 #>   tau_ci_lower tau_ci_upper tau_n_eff tau_r_hat divergent_iter method_setting
-#> 1   0.01594945    0.8111914  608.3729  1.007081            939        default
+#> 1   0.02720009    0.7693578  871.5485  1.003968            764        default
 # }
 ```

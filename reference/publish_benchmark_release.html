@@ -21,7 +21,7 @@ have passed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PublicationBiasBenchmark</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,7 +204,12 @@ publication returns a registry entry including the catalog's version DOI and has
 in the GitHub repository). Staging and publishing first check that the token's account
 is an owner or manager of the benchmark community (the gate), take an exclusive
 lock on the state directory and bind the state to the plan. The gate protects
-this package's entry points; it is not a security boundary for Zenodo itself.</p>
+this package's entry points; it is not a security boundary for Zenodo itself.
+For the Carter2019 and Stanley2017 metadata corrections, supply the corrected
+conditions and the matching replacement <code>canonical-conditions.csv</code>.
+Supply the full Git SHA defining the corrected conditions as
+<code>source_commit</code>. A Stanley2017 correction also requires the recomputed
+measure tables. The catalog records the condition corrections.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

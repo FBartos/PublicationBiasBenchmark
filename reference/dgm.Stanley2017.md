@@ -1,13 +1,11 @@
 # Stanley, Doucouliagos, and Ioannidis (2017) Data-Generating Mechanism
 
-Simulates two scenarios for meta-analysis studies investigating the
-effect of a treatment in: (1) Log Odds Ratio scenario, where the outcome
-is binary and effect heterogeneity is controlled by a random component,
-and (2) Cohen's d scenario, where the outcome is continuous and effect
-heterogeneity is introduced through a random component. Both scenarios
-allow for varying sample sizes and publication selection regimes,
-affecting the inclusion of study estimates based on their statistical
-significance and sign.
+Simulates two scenarios for meta-analysis of treatment effects. In the
+binary-outcome scenario, effects are specified and estimated as log odds
+ratios. In the continuous-outcome scenario, effects are specified and
+estimated as Cohen's d. Both scenarios allow for varying sample sizes
+and publication selection regimes, affecting the inclusion of study
+estimates based on their statistical significance and sign.
 
 The description and code is based on Hong and Reed (2021) . The
 data-generating mechanism was introduced in Stanley et al. (2017) .
@@ -35,11 +33,14 @@ dgm(dgm_name, settings)
 
   mean_effect
 
-  :   Mean effect
+  :   Nominal log odds ratio at the central event probabilities in the
+      `"logOR"` scenario, or mean Cohen's d in the `"SMD"` scenario.
 
   effect_heterogeneity
 
-  :   Mean effect heterogeneity
+  :   For `"logOR"`, heterogeneity in log odds ratio units at the 10%
+      control risk, using a first-order conversion. For `"SMD"`, the
+      study-level standard deviation on the Cohen's d scale.
 
   bias
 
@@ -82,15 +83,21 @@ effect of a binary treatment variable (`treat = {0, 1}`) on study
 outcomes, incorporating both effect heterogeneity and publication
 selection mechanisms.
 
-In the Log Odds Ratio (`"logOR"`) scenario, primary studies assess the
-impact of treatment on a binary success indicator (`Y = 1`). The control
-group has a fixed 10% probability of success, while the treatment
-group's probability is increased by a fixed effect and a mean-zero
-random component, whose variance (sigma2_h) controls effect
-heterogeneity. Each study estimates a logistic regression, with the
-coefficient on `treat` (alpha1) as the effect of interest. Study sample
-sizes vary, resulting in different standard errors for estimated
-effects.
+In the `"logOR"` scenario, the control group has a 10% probability of
+success. The preset nominal log odds ratios of approximately 0, 0.30,
+and 0.54 give treatment probabilities of 0.10, 0.13, and 0.16 before
+study-level heterogeneity. In the absence of publication selection, a
+mean-zero normal random effect is added to the treatment probability
+with standard deviation `0.09 * effect_heterogeneity`. The reference
+conversion uses the slope of the logit at a probability of 0.10. The
+actual study-level log odds ratio spread varies with the treatment
+probability. Each study reports a log odds ratio computed from its
+observed event counts and the corresponding standard error. Earlier
+versions accepted a risk difference for `mean_effect`. To use the same
+setting, convert the old input with
+`qlogis(0.10 + risk_difference) - qlogis(0.10)`. Divide an earlier
+probability-scale heterogeneity setting by 0.09 to retain the same
+spread.
 
 In the Cohen's d (`"SMD"`) scenario, the outcome variable is continuous.
 The treatment effect is modeled as a fixed effect (alpha1) plus a random

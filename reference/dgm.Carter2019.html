@@ -37,7 +37,7 @@ Carter et al. (2019)
 
     <a class="navbar-brand me-2" href="../index.html">PublicationBiasBenchmark</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,7 @@ Carter et al. (2019)
     <li><a class="dropdown-item" href="../articles/Using_Precomputed_Results.html">Use Precomputed Results</a></li>
     <li><a class="dropdown-item" href="../articles/Using_Precomputed_Measures.html">Use Precomputed Measures</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="../articles/Benchmark_Releases.html">Releases</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -78,7 +79,7 @@ Carter et al. (2019)
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Carter et al. (2019) Data-Generating Mechanism</h1>
-      <small class="dont-index">Source: <a href="https://github.com/FBartos/PublicationBiasBenchmark/blob/v0.3.0/R/dgm-Carter2019.R" class="external-link"><code>R/dgm-Carter2019.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/FBartos/PublicationBiasBenchmark/blob/master/R/dgm-Carter2019.R" class="external-link"><code>R/dgm-Carter2019.R</code></a></small>
       <div class="d-none name"><code>dgm.Carter2019.Rd</code></div>
     </div>
 
@@ -127,8 +128,9 @@ Carter et al. (2019)
 <code>"none"</code>, <code>"medium"</code>, <code>"high"</code>.</p></dd>
 
 <dt>QRP</dt>
-<dd><p>Degree of questionable research practices with one of following
-levels: <code>"none"</code>, <code>"medium"</code>, <code>"high"</code>.</p></dd>
+<dd><p>Degree of questionable research practices. The preset conditions
+use <code>"none"</code>, <code>"medium"</code>, and <code>"high"</code>. Manually supplied
+settings can also use <code>"low"</code>.</p></dd>
 
 <dt>n_studies</dt>
 <dd><p>Number of effect size estimates</p></dd>
@@ -174,6 +176,9 @@ the selection algorithm. Second, the simulation includes four types of
 questionable research practices (QRPs): (a) optional removal of outliers,
 (b) optional selection between two dependent variables, (c) optional use of
 moderators, and (d) optional stopping.</p>
+<p>The preset condition IDs retain the settings used to generate the archived
+data. Releases 2026.1 and 2026.2 swapped the labels for <code>bias</code> and
+<code>QRP</code>. Manually supplied settings now take effect as named.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

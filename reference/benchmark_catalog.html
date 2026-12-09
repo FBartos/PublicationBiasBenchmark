@@ -13,7 +13,7 @@ Parsed catalogs are reused by content hash; cached bytes are verified before use
 
     <a class="navbar-brand me-2" href="../index.html">PublicationBiasBenchmark</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,19 @@ a catalog list. NULL uses the benchmark_release package option.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>list_benchmark_releases returns a data frame. benchmark_catalog returns
 a validated list; list_benchmark_resources returns a data frame of file references.
-benchmark_conditions returns the release's frozen condition data frame.</p>
+benchmark_conditions returns the release's conditions on the scale used by
+the current simulation interface.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The Carter2019 condition tables in releases 2026.1 and 2026.2 have the
+original swapped <code>bias</code> and <code>QRP</code> labels. <code>benchmark_conditions()</code>
+warns when it returns this table.
+For the legacy Stanley2017 table, it returns the binary <code>mean_effect</code>
+on the log-odds-ratio scale and heterogeneity in log odds ratio units at
+the 10% control risk. The raw settings remain in
+<code>benchmark_catalog(release)$conditions</code>. The published measures are
+preserved as part of the original release.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

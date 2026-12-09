@@ -57,6 +57,10 @@ The following settings are implemented
   1.96, with relative publication probabilities of 1, p1, p2, and p3
   respectively.
 
+The confidence interval and the two-sided p-value of the effect use the
+t distribution with the number of estimates minus the number of model
+parameters as degrees of freedom (k - 3 for AK1 and k - 5 for AK2).
+
 ## References
 
 Andrews I, Kasy M (2019). “Identification of and correction for
@@ -80,10 +84,10 @@ data <- data.frame(
 result <- run_method("AK", data, "default")
 #> Warning: NaNs produced
 print(result)
-#>   method  estimate standard_error   ci_lower  ci_upper    p_value BF
-#> 1     AK 0.1239951      0.0728036 -0.1892535 0.4372437 0.09217478 NA
-#>   convergence note tau_estimate      tau2_se   bias_coefficient
-#> 1        TRUE   NA            0 1.084652e-10 0.0685673436410327
-#>   bias_coefficient_se version method_setting
-#> 1   0.110251838546194     AK1        default
+#>   method  estimate standard_error   ci_lower  ci_upper   p_value BF convergence
+#> 1     AK 0.1239951      0.0728036 -0.1892535 0.4372437 0.2306526 NA        TRUE
+#>   note tau_estimate      tau2_se   bias_coefficient bias_coefficient_se version
+#> 1   NA            0 1.084652e-10 0.0685673436538734   0.110251838575673     AK1
+#>   method_setting
+#> 1        default
 ```

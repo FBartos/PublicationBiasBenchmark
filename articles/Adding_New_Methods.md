@@ -84,9 +84,10 @@ method.PET <- function(method_name, data, settings = NULL) {
   bias_coefficient <- coefficients[2]
   bias_p_value     <- p_values[2]
   
-  # Calculate confidence intervals
-  estimate_lci <- estimate - 1.96 * estimate_se
-  estimate_uci <- estimate + 1.96 * estimate_se
+  # Calculate confidence intervals (t distribution, as the p-value)
+  t_crit       <- stats::qt(0.975, stats::df.residual(pet_model))
+  estimate_lci <- estimate - t_crit * estimate_se
+  estimate_uci <- estimate + t_crit * estimate_se
   
   # Return standardized results
   return(data.frame(
