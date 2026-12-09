@@ -147,7 +147,10 @@ make_rank_summary  <- function(table_summary, applicable) {
 measure_applicability <- function(results) {
   measures <- c("convergence", "bias", "empirical_se", "rmse", "coverage", "mean_ci_width",
                 "interval_score", "power", "positive_likelihood_ratio", "negative_likelihood_ratio")
-  sapply(measures, function(measure) tapply(!is.na(results[[measure]]), results$label, any))
+  applicable <- lapply(measures, function(measure) tapply(!is.na(results[[measure]]), results$label, any))
+  applicable <- do.call(cbind, applicable)
+  colnames(applicable) <- measures
+  return(applicable)
 }
 
 # Rank methods on a score where lower is better (callers negate or transform the
@@ -155,7 +158,10 @@ measure_applicability <- function(results) {
 #  (a) the measure does not apply to the method: rank NA, left out of the ranking;
 #  (b) the measure applies but none of the method's fits could be scored here
 #      (e.g., it failed to converge): ranked last among the methods with a score.
+# No method is ranked when none has a score (e.g., power in a subset of null conditions).
 rank_methods <- function(score, applies) {
+  if (all(is.na(score)))
+    return(rep(NA_real_, length(score)))
   ranks <- rank(score, ties.method = "min", na.last = "keep")
   ranks[is.na(score) & applies] <- sum(!is.na(score)) + 1
   ranks[!applies] <- NA
